@@ -1,7 +1,7 @@
 /**
  * Schlemmersonntag: Einmal pro Spiel – garantiert – taucht zu einem zufälligen Zeitpunkt in
  * der ersten Stunde ein kleines Pop-up auf („Kennen Sie schon den Schlemmersonntag?“) und
- * die ersten 10 Sekunden der Hymne laufen.
+ * die ersten 20 Sekunden der Hymne laufen.
  *
  * Der Zeitpunkt wird aus dem Spielstart abgeleitet – nach dem Neuladen bleibt er gleich.
  * Er liegt immer 30 Sekunden nach einer vollen Minute und damit nie auf einem Rundenende.
@@ -18,11 +18,11 @@ const MINUTE = 60 * SECOND;
 const FIRST_MINUTE = 3;
 const LAST_MINUTE = 56;
 
-/** So lange bleibt das Pop-up stehen: Pop-Geräusch und 10 Sekunden Hymne. */
-export const SCHLEMMER_DURATION_MS = 10_500;
-/** Nachgeholt wird nur zwischen Sekunde 5 und 45 einer Minute – mit Abstand zu jedem Rundenende. */
+/** So lange bleibt das Pop-up stehen: Pop-Geräusch und 20 Sekunden Hymne. */
+export const SCHLEMMER_DURATION_MS = 20_500;
+/** Nachgeholt wird nur zwischen Sekunde 5 und 35 einer Minute (Ende spätestens bei :56) – mit Abstand zu jedem Rundenende. */
 const CATCH_UP_FROM = 5 * SECOND;
-const CATCH_UP_UNTIL = 45 * SECOND;
+const CATCH_UP_UNTIL = 35 * SECOND;
 
 export function getSchlemmerTime(startedAt: number): number {
   const span = LAST_MINUTE - FIRST_MINUTE + 1;

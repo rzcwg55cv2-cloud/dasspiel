@@ -37,7 +37,7 @@ describe('Schlemmersonntag', () => {
     for (const offset of [-14 * SEC, -10 * SEC, -1, 0, 2 * SEC, 4 * SEC]) {
       expect(isSchlemmerDue(T0, fullMinute + offset)).toBe(false);
     }
-    for (const offset of [5 * SEC, 20 * SEC, 45 * SEC]) {
+    for (const offset of [5 * SEC, 20 * SEC, 35 * SEC]) {
       expect(isSchlemmerDue(T0, fullMinute + offset)).toBe(true);
     }
   });

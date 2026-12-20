@@ -28,7 +28,7 @@ function markShown(startedAt: number): void {
 }
 
 /**
- * Einmal pro Spiel: Pop-up „Kennen Sie schon den Schlemmersonntag?“ mit 10 Sekunden Hymne.
+ * Einmal pro Spiel: Pop-up „Kennen Sie schon den Schlemmersonntag?“ mit 20 Sekunden Hymne.
  * Verpasst ist er nie: Er wird nachgeholt, sobald die App wieder offen ist – auch noch bei
  * der Verlängerungsfrage, damit er sicher vor dem Feierabend kommt.
  */
