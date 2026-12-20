@@ -8,7 +8,6 @@ import { Avatar } from './Avatar';
 import { AvatarPicker } from './AvatarPicker';
 import { Beacon } from './Beacon';
 import { ColorGlow } from './Decor';
-import { SeasonLetters } from './SeasonLetters';
 import { KoelschGlass } from './KoelschGlass';
 import { CheckIcon, CloseIcon, MenuIcon, PlusIcon } from './icons';
 
@@ -90,9 +89,9 @@ export function SetupScreen({
   };
 
   return (
-    <div className="relative isolate min-h-dvh">
+    <div className="relative isolate flex min-h-dvh flex-col">
       <ColorGlow />
-      <main className="mx-auto w-full max-w-xl px-5 pt-safe pb-48">
+      <main className="mx-auto w-full max-w-xl flex-1 px-5 pt-safe pb-2">
         <div className="flex justify-end">
           <button
             type="button"
@@ -146,7 +145,6 @@ export function SetupScreen({
             DAS
             <br />
             BIERSPIEL
-            <SeasonLetters lines={[['DAS'], ['BIERSPIEL']]} />
             <span className="season-hat relative ml-[0.12em] inline-block h-[0.9em] w-[0.45em] align-[-0.02em]">
               <KoelschGlass className="block size-full" />
             </span>
@@ -219,7 +217,7 @@ export function SetupScreen({
               {players.map((player, index) => (
                 <li
                   key={player.id}
-                  className="season-cap relative flex animate-fade-up items-center gap-3 rounded-2xl border border-slate-100 bg-white py-2 pr-2 pl-3 shadow-sm"
+                  className="relative flex animate-fade-up items-center gap-3 rounded-2xl border border-slate-100 bg-white py-2 pr-2 pl-3 shadow-sm"
                 >
                   <button
                     type="button"
@@ -264,7 +262,7 @@ export function SetupScreen({
             SPIELMODUS
           </h2>
           <label
-            className={`season-cap relative mt-3 flex items-start gap-4 rounded-2xl border-2 p-5 transition ${
+            className={`relative mt-3 flex items-start gap-4 rounded-2xl border-2 p-5 transition ${
               malte
                 ? 'cursor-not-allowed border-slate-200 bg-white opacity-50'
                 : slowGroupEnabled
@@ -311,7 +309,7 @@ export function SetupScreen({
           </label>
           {/* Malte Spezial: links und rechts vom Schriftzug je eine Rundumleuchte – sie drehen sich, sobald es an ist. */}
           <label
-            className={`season-cap relative mt-3 flex cursor-pointer items-start gap-4 rounded-2xl border-2 p-5 transition ${
+            className={`relative mt-3 flex cursor-pointer items-start gap-4 rounded-2xl border-2 p-5 transition ${
               malte
                 ? 'border-red-400 bg-linear-to-br from-red-50 to-yellow-50 shadow-md shadow-red-500/10'
                 : 'border-slate-200 bg-white hover:border-red-200'
@@ -376,13 +374,17 @@ export function SetupScreen({
         )}
       </main>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-linear-to-t from-(--page-bg) from-60% to-transparent pt-10">
+      {/*
+        Startleiste: sticky statt fixed – iOS-Safari lässt fixierte Leisten nach dem Schließen
+        der Tastatur sonst mitten auf dem Bildschirm hängen.
+      */}
+      <div className="pointer-events-none sticky inset-x-0 bottom-0 z-10 bg-linear-to-t from-(--page-bg) from-60% to-transparent pt-10">
         <div className="pointer-events-auto mx-auto w-full max-w-xl px-5 pb-safe">
           <button
             type="button"
             onClick={onStart}
             disabled={startBlocker !== null}
-            className={`season-cap relative h-16 w-full rounded-2xl bg-green-600 text-lg font-extrabold tracking-[0.14em] text-white shadow-lg shadow-green-600/30 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none ${
+            className={`relative h-16 w-full rounded-2xl bg-green-600 text-lg font-extrabold tracking-[0.14em] text-white shadow-lg shadow-green-600/30 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none ${
               malte && startBlocker === null ? 'hazard' : ''
             }`}
           >

@@ -126,7 +126,7 @@ export function GuideSheet({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          className="season-cap relative mt-5 h-14 w-full rounded-2xl bg-green-600 text-base font-extrabold tracking-[0.14em] text-white shadow-lg shadow-green-600/30 transition hover:brightness-110 active:scale-[0.98]"
+          className="relative mt-5 h-14 w-full rounded-2xl bg-green-600 text-base font-extrabold tracking-[0.14em] text-white shadow-lg shadow-green-600/30 transition hover:brightness-110 active:scale-[0.98]"
         >
           ICH HAB DURST!
         </button>
