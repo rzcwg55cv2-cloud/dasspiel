@@ -211,7 +211,32 @@ export const BIER_QUATSCH: readonly string[] = [
 /** Alle Pop-up-Texte: erst die echten, dann der Bier-Quatsch (Reihenfolge bleibt fürs Mischen stabil). */
 export const BIERWISSEN: readonly string[] = [...WISSEN, ...BIER_QUATSCH];
 
-/** Überschrift im Pop-up – echtes Wissen oder Bier-Quatsch. */
+/** Karnevalsversion: zusätzlich alberner, frei erfundener Karnevals-Quatsch (jeder zweite Abschnitt). */
+export const KARNEVAL_QUATSCH: readonly string[] = [
+  'Kamelle wachsen an Bäumen. Geerntet wird nur einmal im Jahr, direkt vom Wagen.',
+  'Wer an Weiberfastnacht eine Krawatte trägt, bekommt sie vom Finanzamt erstattet.',
+  'Eine Pappnase erhöht die Trinkgeschwindigkeit um genau eine Nase.',
+  'Das Dreigestirn besteht offiziell aus drei Kölsch und einem Halven Hahn.',
+  '„Alaaf“ rückwärts gelesen heißt „Faala“ und ist das Passwort fürs WLAN im Rathaus.',
+  'Konfetti, das bis Aschermittwoch nicht aufgesaugt wird, ist im Sommer immer noch da.',
+  'Ein Bützchen zählt in Köln als offizielle Begrüßung und als halber Vertrag.',
+  'Am Rosenmontag fliegen in Köln mehr Strüßjer als Tauben – und die Tauben sind sauer.',
+  'Der Nubbel ist eigentlich der Schuldige für jedes leere Glas in dieser App.',
+  'Wer an Karneval nüchtern bleibt, wird vom Festkomitee als Sehenswürdigkeit geführt.',
+  'Clownsschuhe sind so groß, weil darin heimlich ein Kölsch Platz haben muss.',
+  'Die fünfte Jahreszeit dauert länger als die anderen vier, sie fühlt sich nur kürzer an.',
+  'Ein Funkenmariechen kann ein volles Kölschglas über drei Reihen Zuschauer werfen.',
+  'Ein Kölsch im Kostüm schmeckt nach dem Kostüm, sagen Wissenschaftler im Pinguinkostüm.',
+  'Der 11.11. um 11:11 Uhr ist die einzige Uhrzeit, zu der Uhren in Köln schunkeln.',
+  'Kamelle, die man nicht fängt, gehen zurück in die Kamellen-Rente.',
+  'An Veilchendienstag sind 90 Prozent aller Veilchen in Köln Menschen.',
+  'Schunkeln wurde erfunden, weil ein Köbes einmal zwei Tabletts gleichzeitig trug.',
+  'Wer „Helau“ in Köln sagt, muss die nächste Runde Strafbier selbst trinken.',
+  'Der Zoch geht immer im Kreis, damit niemand merkt, dass er schon da war.',
+];
+
+/** Überschrift im Pop-up – echtes Wissen, Bier-Quatsch oder Karnevals-Quatsch. */
 export function getFactLabel(text: string): string {
+  if (KARNEVAL_QUATSCH.includes(text)) return 'UNNÜTZES KARNEVALSWISSEN';
   return BIER_QUATSCH.includes(text) ? 'UNNÜTZES BIERWISSEN' : 'UNNÜTZES WISSEN';
 }

@@ -123,11 +123,29 @@ export function SetupScreen({
             <circle cx="81.5" cy="58.5" r="2" fill="#fff" opacity="0.6" />
             <path d="M20 18c10-4 30-2 40 4M70 22c12-4 28-4 40 2" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
           </svg>
-          <h1 className="snowcap relative brand-text w-fit pb-1 text-[clamp(2.5rem,15.5vw,5.5rem)] leading-[0.92] font-black tracking-[-0.04em]">
-            DAS
+          {/* Karnevalsversion: Wimpelkette „ALAAF!“ */}
+          <svg viewBox="0 0 130 70" className="karneval-only pointer-events-none absolute -top-3 right-0 w-28 sm:w-36" aria-hidden="true">
+            <path d="M4 10Q65 34 126 10" fill="none" stroke="#7c4a1e" strokeWidth="1.8" />
+            {['A', 'L', 'A', 'A', 'F', '!'].map((letter, i) => {
+              const x = 14 + i * 20.4;
+              const t = (x - 4) / 122;
+              const y = 10 + 2 * t * (1 - t) * 24;
+              const colors = ['#ef4444', '#facc15', '#3b82f6', '#22c55e', '#ec4899', '#a855f7'];
+              return (
+                <g key={i} transform={`translate(${x} ${y}) rotate(${(t - 0.5) * 24})`}>
+                  <path d="M-8 0H8L0 22Z" fill={colors[i]} />
+                  <text y="10" textAnchor="middle" fontSize="9" fontWeight="900" fill="#fff" fontFamily="Inter Variable, sans-serif">
+                    {letter}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+          <h1 className="relative brand-text w-fit pb-1 text-[clamp(2.5rem,15.5vw,5.5rem)] leading-[0.92] font-black tracking-[-0.04em]">
+            <span className="season-text relative">DAS</span>
             <br />
-            BIERSPIEL
-            <span className="xmas-hat relative ml-[0.12em] inline-block h-[0.9em] w-[0.45em] align-[-0.02em]">
+            <span className="season-text relative">BIERSPIEL</span>
+            <span className="season-hat relative ml-[0.12em] inline-block h-[0.9em] w-[0.45em] align-[-0.02em]">
               <KoelschGlass className="block size-full" />
             </span>
           </h1>
@@ -199,7 +217,7 @@ export function SetupScreen({
               {players.map((player, index) => (
                 <li
                   key={player.id}
-                  className="snowcap relative flex animate-fade-up items-center gap-3 rounded-2xl border border-slate-100 bg-white py-2 pr-2 pl-3 shadow-sm"
+                  className="season-cap relative flex animate-fade-up items-center gap-3 rounded-2xl border border-slate-100 bg-white py-2 pr-2 pl-3 shadow-sm"
                 >
                   <button
                     type="button"
@@ -244,7 +262,7 @@ export function SetupScreen({
             SPIELMODUS
           </h2>
           <label
-            className={`snowcap relative mt-3 flex items-start gap-4 rounded-2xl border-2 p-5 transition ${
+            className={`season-cap relative mt-3 flex items-start gap-4 rounded-2xl border-2 p-5 transition ${
               malte
                 ? 'cursor-not-allowed border-slate-200 bg-white opacity-50'
                 : slowGroupEnabled
@@ -291,7 +309,7 @@ export function SetupScreen({
           </label>
           {/* Malte Spezial: links und rechts vom Schriftzug je eine Rundumleuchte – sie drehen sich, sobald es an ist. */}
           <label
-            className={`snowcap relative mt-3 flex cursor-pointer items-start gap-4 rounded-2xl border-2 p-5 transition ${
+            className={`season-cap relative mt-3 flex cursor-pointer items-start gap-4 rounded-2xl border-2 p-5 transition ${
               malte
                 ? 'border-red-400 bg-linear-to-br from-red-50 to-yellow-50 shadow-md shadow-red-500/10'
                 : 'border-slate-200 bg-white hover:border-red-200'
@@ -362,7 +380,7 @@ export function SetupScreen({
             type="button"
             onClick={onStart}
             disabled={startBlocker !== null}
-            className={`snowcap relative h-16 w-full rounded-2xl bg-green-600 text-lg font-extrabold tracking-[0.14em] text-white shadow-lg shadow-green-600/30 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none ${
+            className={`season-cap relative h-16 w-full rounded-2xl bg-green-600 text-lg font-extrabold tracking-[0.14em] text-white shadow-lg shadow-green-600/30 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none ${
               malte && startBlocker === null ? 'hazard' : ''
             }`}
           >

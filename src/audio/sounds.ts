@@ -20,6 +20,8 @@ class SoundPlayer {
   private volume = 0.8;
   private primed = false;
   private enabled = true;
+  /** Karnevalsversion: Tusch statt des normalen Erfolgstons. */
+  private tusch = false;
   private clips = new Map<string, Promise<AudioBuffer | null>>();
 
   /**
@@ -81,6 +83,11 @@ class SoundPlayer {
     }
   }
 
+  /** Karnevalsversion an oder aus: Erfolg klingt dann als Tusch (Tätä-Tätä-Tätää). */
+  setTusch(on: boolean): void {
+    this.tusch = on;
+  }
+
   /**
    * Spielt den Ton einer Gruppe. Die 15-Minuten-Gruppe hat eigene, ähnliche Varianten.
    * `delay` (Sekunden) erlaubt zwei Töne direkt nacheinander, z. B. bei Minute 30.
@@ -92,6 +99,7 @@ class SoundPlayer {
     try {
       const start = context.currentTime + 0.03 + delay;
       if (kind === 'error') playBuzzer(context, this.output, start, BUZZERS[group]);
+      else if (this.tusch) playTusch(context, this.output, start, TUSCH_ROOT[group]);
       else playChime(context, this.output, start, CHIMES[group]);
     } catch {
       // Audio ist optional.
@@ -461,3 +469,47 @@ function createDecoder(): BaseAudioContext {
 }
 
 export const sounds = new SoundPlayer();
+
+/** Grundton des Tuschs: Haupttakt in C, 15-Minuten-Gruppe einen Ganzton höher in D. */
+const TUSCH_ROOT: Record<GroupId, number> = { main: 261.63, slow: 293.66 };
+
+/**
+ * Karnevals-Tusch wie von der Blaskapelle: drei kurze Dur-Akkorde und ein langer Schlussakkord
+ * (etwa eine Sekunde). Sägezahn durch einen Tiefpass klingt nach Blech.
+ */
+function playTusch(context: AudioContext, output: AudioNode, start: number, root: number): void {
+  const filter = context.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 2600;
+  filter.Q.value = 1.2;
+  filter.connect(output);
+
+  const hits = [
+    { offset: 0, duration: 0.1 },
+    { offset: 0.14, duration: 0.1 },
+    { offset: 0.28, duration: 0.1 },
+    { offset: 0.42, duration: 0.62 },
+  ];
+  // Dur-Dreiklang mit Oktave: Grundton, große Terz, Quinte, Oktave
+  const chord = [1, 1.26, 1.498, 2];
+  for (const hit of hits) {
+    const t = start + hit.offset;
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.1, t + 0.015);
+    gain.gain.setValueAtTime(0.1, t + hit.duration - 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + hit.duration + 0.06);
+    gain.connect(filter);
+    for (const ratio of chord) {
+      for (const detune of [-6, 6]) {
+        const oscillator = context.createOscillator();
+        oscillator.type = 'sawtooth';
+        oscillator.frequency.value = root * ratio;
+        oscillator.detune.value = detune;
+        oscillator.connect(gain);
+        oscillator.start(t);
+        oscillator.stop(t + hit.duration + 0.1);
+      }
+    }
+  }
+}

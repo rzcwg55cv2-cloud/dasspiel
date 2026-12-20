@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BIER_QUATSCH, BIERWISSEN, FACT_SLOT_MS, WISSEN, getFactLabel, getDueFact, getFactDuration, getFactSlots, shuffledIndices } from './bierwissen';
+import { BIER_QUATSCH, BIERWISSEN, KARNEVAL_QUATSCH, FACT_SLOT_MS, WISSEN, getFactLabel, getDueFact, getFactDuration, getFactSlots, shuffledIndices } from './bierwissen';
 import { advance, extendGame, setPlayerGroup, setSlowGroupEnabled, startGame } from './engine';
 import { getSchlemmerTime } from './schlemmersonntag';
 import { MIN, SEC, T0, setupState, startedGame } from './test-utils';
@@ -34,6 +34,15 @@ describe('Bierwissen', () => {
     expect(getFactLabel(WISSEN[0])).toBe('UNNÜTZES WISSEN');
     expect(getFactLabel(BIER_QUATSCH[0])).toBe('UNNÜTZES BIERWISSEN');
     for (const fact of BIERWISSEN) expect(fact.length).toBeLessThanOrEqual(120);
+  });
+
+  it('hat 20 eigene Karnevals-Fakten mit eigener Überschrift', () => {
+    expect(new Set(KARNEVAL_QUATSCH).size).toBe(20);
+    for (const fact of KARNEVAL_QUATSCH) {
+      expect(fact.length).toBeLessThanOrEqual(120);
+      expect(BIERWISSEN).not.toContain(fact);
+    }
+    expect(getFactLabel(KARNEVAL_QUATSCH[0])).toBe('UNNÜTZES KARNEVALSWISSEN');
   });
 
   it('einmal pro 10-Minuten-Abschnitt, nie kurz vor oder nach einem Rundenende', () => {
