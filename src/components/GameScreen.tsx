@@ -5,6 +5,7 @@ import type { GameState, GroupId, Player, RoundEvent, RoundResult } from '../gam
 import { AnalogClock } from './AnalogClock';
 import { Avatar } from './Avatar';
 import { CheckIcon, MenuIcon, StatusMark, type MarkState } from './icons';
+import { SeasonLetters } from './SeasonLetters';
 import { KoelschGlass } from './KoelschGlass';
 
 /** So lange wird ein rotes X nach Rundenende angezeigt, bevor der graue Kreis zurückkehrt. */
@@ -54,7 +55,7 @@ export function GameScreen({ state, errorCounts, liveRounds, now, onToggle, onTo
       <section aria-label="Uhrzeit" className="quer:sticky quer:top-0 quer:flex quer:min-h-dvh quer:flex-col quer:justify-center quer:py-3">
         <header className="relative flex flex-col items-center pt-1 text-center">
           <span className="flex items-end gap-0.5">
-            <span className="brand-text text-[1.512rem] leading-[2.1rem] font-black tracking-[0.16em] max-[389px]:text-[1.3rem] max-[359px]:text-[1.1rem] quer:max-lg:text-[1.15rem] quer:max-lg:leading-7"><span className="season-text season-text-tracked relative">DAS</span> <span className="season-text season-text-tracked relative">BIERSPIEL</span></span>
+            <span className="relative brand-text text-[1.512rem] leading-[2.1rem] font-black tracking-[0.16em] max-[389px]:text-[1.3rem] max-[359px]:text-[1.1rem] quer:max-lg:text-[1.15rem] quer:max-lg:leading-7">DAS BIERSPIEL<SeasonLetters lines={[['DAS', 'BIERSPIEL']]} tracked /></span>
             <span className="season-hat relative mb-[0.22rem] inline-block quer:max-lg:mb-[0.1rem]">
               <KoelschGlass className="block h-[2.376rem] w-[1.188rem] max-[389px]:h-[2.05rem] max-[389px]:w-[1.025rem] max-[359px]:h-[1.75rem] max-[359px]:w-[0.875rem]" />
             </span>

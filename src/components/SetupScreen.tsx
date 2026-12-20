@@ -8,6 +8,7 @@ import { Avatar } from './Avatar';
 import { AvatarPicker } from './AvatarPicker';
 import { Beacon } from './Beacon';
 import { ColorGlow } from './Decor';
+import { SeasonLetters } from './SeasonLetters';
 import { KoelschGlass } from './KoelschGlass';
 import { CheckIcon, CloseIcon, MenuIcon, PlusIcon } from './icons';
 
@@ -142,9 +143,10 @@ export function SetupScreen({
             })}
           </svg>
           <h1 className="relative brand-text w-fit pb-1 text-[clamp(2.5rem,15.5vw,5.5rem)] leading-[0.92] font-black tracking-[-0.04em]">
-            <span className="season-text relative">DAS</span>
+            DAS
             <br />
-            <span className="season-text relative">BIERSPIEL</span>
+            BIERSPIEL
+            <SeasonLetters lines={[['DAS'], ['BIERSPIEL']]} />
             <span className="season-hat relative ml-[0.12em] inline-block h-[0.9em] w-[0.45em] align-[-0.02em]">
               <KoelschGlass className="block size-full" />
             </span>
