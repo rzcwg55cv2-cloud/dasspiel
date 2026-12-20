@@ -7,12 +7,15 @@ interface Props {
   name: string;
   index: number;
   current?: string;
+  /** Avatare, die schon andere gewählt haben – sie werden nicht angeboten. */
+  taken: string[];
   onSelect: (avatar: string | null) => void;
   onClose: () => void;
 }
 
 /** Auswahl eines Avatars statt der Initiale – öffnet sich beim Antippen des Kreises. */
-export function AvatarPicker({ name, index, current, onSelect, onClose }: Props) {
+export function AvatarPicker({ name, index, current, taken, onSelect, onClose }: Props) {
+  const available = AVATARS.filter((avatar) => !taken.includes(avatar));
   const titleId = useId();
   const choose = (avatar: string | null) => {
     onSelect(avatar);
@@ -49,7 +52,7 @@ export function AvatarPicker({ name, index, current, onSelect, onClose }: Props)
           >
             <Avatar name={name} index={index} className="size-10 text-base" />
           </button>
-          {AVATARS.map((avatar) => (
+          {available.map((avatar) => (
             <button
               key={avatar}
               type="button"

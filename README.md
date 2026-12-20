@@ -21,11 +21,11 @@ Die App läuft komplett im Browser, braucht kein Konto und kein Internet währen
 1. Teilnehmer eintragen, Modus wählen, **SPIEL STARTEN**.
 2. Wer seine Aufgabe erfüllt hat, wird angetippt und bekommt einen grünen Haken. Erneutes Antippen nimmt den Haken wieder weg, solange die Runde läuft.
 3. Bei 00:00 wird die Runde automatisch ausgewertet. Wer keinen Haken hat, bekommt ein X. Die nächste Runde startet sofort.
-4. Nach 60 Minuten entscheidet die Gruppe: verlängern (+30 Minuten) oder **FEIERABEND**. Während der Entscheidung steht die Zeit still. Verlängern geht beliebig oft.
+4. Nach 60 Minuten entscheidet die Gruppe: verlängern (+30 Minuten) oder **FEIERABEND**. Während der Entscheidung steht die Zeit still. Verlängern geht beliebig oft. Die Verlängerung setzt den ursprünglichen Rundenrhythmus fort: Sie beginnt zum nächsten Zeitpunkt im Raster der ersten Stunde (alle 10 bzw. 5 Minuten), die Runden enden also weiter zu denselben Minuten.
    Je nachdem, wie viele X es bisher gab, kommt dabei ein passender Spruch (siehe unten).
 5. Am Ende gibt es eine Rangliste, Statistiken und den kompletten Verlauf jeder Runde. Die Rangliste richtet sich nach der Gesamtzeit: Pro Runde zählt die Zeit vom Rundenbeginn bis zum (zuletzt gesetzten) Haken, ein X zählt die volle Rundenzeit. Dazu kommen die Strafbiere: abgehakt die Zeit vom Rundenbeginn bis zum Strafbier-Haken, nicht abgehakt die volle Rundenzeit je offenem Strafbier – ebenso jedes, das bei Feierabend noch offen ist. Wer insgesamt am schnellsten war, gewinnt.
 
-Wer auf dem Startbildschirm auf den Kreis mit der Initiale tippt, kann stattdessen einen **Avatar** (Emoji) wählen.
+Wer auf dem Startbildschirm auf den Kreis mit der Initiale tippt, kann stattdessen einen **Avatar** (Emoji) wählen. Schon vergebene Avatare werden den anderen nicht mehr angeboten.
 
 Ein Gerät dient als Spielzentrale: Dort werden alle Teilnehmer eingetragen und alle Haken vergeben.
 
@@ -34,6 +34,14 @@ Eine kurze **Spielanleitung** öffnet sich auf dem Startbildschirm über „SO G
 Unter dem Start-Button steht klein der **Bierbedarf** für die ersten 60 Minuten: 0,2 l pro Person und Runde ihres Takts, also z. B. 4 Personen im Modus Normal = 24 × 0,2 l = 4,8 l. Malte Spezial braucht doppelt so viel, Personen im 15-Minuten-Takt zählen mit 4 statt 6 Runden. Strafbiere sind nicht eingerechnet. Was eine Verlängerung um 30 Minuten zusätzlich braucht, steht erst bei der Verlängerungsfrage – dort samt der noch offenen Strafbiere.
 
 Während des Spiels gibt es keinen Countdown: In der Mitte steht eine runde Uhr mit Sekundenzeiger und der aktuellen Uhrzeit, mit dem Wappen in der oberen Hälfte des Zifferblatts. Daneben steht für jeden Takt ein Kölschglas, das sich mit der laufenden Runde leert und zum Rundenende leer ist: links der 10-Minuten-Takt, rechts der 15-Minuten-Takt. Mit der nächsten Runde ist das Glas wieder voll. Spielt nur ein Takt, gibt es auch nur ein Glas. Runden enden immer zur vollen Minute: Beim Start (und nach jeder Verlängerung) wird die erste Runde bis zur nächsten vollen Minute verlängert, danach läuft der normale Takt. Beispiel: Start um 20:43:12 → Rundenenden um 20:54, 21:04, … (15er: 20:59, 21:14, …).
+
+### Querformat
+
+Im Querformat (Handy und Tablet) steht die Uhr mit den Gläsern links und die Takte mit den Namen rechts; die Uhr richtet sich nach der Bildschirmhöhe. So lässt sich das Spiel auch mit einem quer gehaltenen iPhone spielen.
+
+### Weihnachtsversion
+
+Vom 1. bis 26. Dezember liegt Schnee auf Karten, Knöpfen, Uhr, Gläsern und Schriftzug, das Kölschglas trägt eine Weihnachtsmütze, auf dem Startbildschirm hängt ein Tannenzweig und im Hintergrund rieselt leise Schnee. Ab dem 27. Dezember sieht die App automatisch wieder aus wie immer (nach dem Datum auf dem Handy). Farben und Spiel bleiben unverändert.
 
 ### Strafbier
 

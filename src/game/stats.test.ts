@@ -124,9 +124,10 @@ describe('Statistik', () => {
 
   it('mehrere Verlängerungen im Malte-Spezial-Modus', () => {
     let game = advance(startedGame(['Anna'], 'malte'), T0 + 60 * MIN).state;
-    game = advance(extendGame(game, T0 + 61 * MIN).state, T0 + 91 * MIN).state;
-    game = advance(extendGame(game, T0 + 92 * MIN).state, T0 + 122 * MIN).state;
-    game = finishGame(game, T0 + 123 * MIN).state;
+    // Verlängerungen starten im 5-Minuten-Raster: T0 + 65 bzw. T0 + 100
+    game = advance(extendGame(game, T0 + 61 * MIN).state, T0 + 95 * MIN).state;
+    game = advance(extendGame(game, T0 + 96 * MIN).state, T0 + 130 * MIN).state;
+    game = finishGame(game, T0 + 131 * MIN).state;
     const result = computeSummary(game);
     expect(result.roundsPlayed).toBe(24);
     expect(result.extensionCount).toBe(2);

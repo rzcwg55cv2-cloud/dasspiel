@@ -226,14 +226,14 @@ export function ResultsScreen({ state, onNewGame, onRestart }: Props) {
           <button
             type="button"
             onClick={onRestart}
-            className="h-16 rounded-2xl px-4 text-base font-extrabold tracking-[0.1em] bg-green-600 text-white shadow-lg shadow-green-600/30 transition hover:brightness-110 active:scale-[0.98]"
+            className="snowcap relative h-16 rounded-2xl px-4 text-base font-extrabold tracking-[0.1em] bg-green-600 text-white shadow-lg shadow-green-600/30 transition hover:brightness-110 active:scale-[0.98]"
           >
             GLEICHE GRUPPE ERNEUT SPIELEN
           </button>
           <button
             type="button"
             onClick={onNewGame}
-            className="h-16 rounded-2xl border-2 border-slate-200 bg-white px-4 text-base font-extrabold tracking-[0.1em] text-slate-800 transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98]"
+            className="snowcap relative h-16 rounded-2xl border-2 border-slate-200 bg-white px-4 text-base font-extrabold tracking-[0.1em] text-slate-800 transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98]"
           >
             NEUES SPIEL
           </button>
@@ -301,7 +301,7 @@ function RankingRow({ stats, colorIndex }: { stats: PlayerStats; colorIndex: num
   const flawless = stats.errors === 0;
   return (
     <li
-      className={`flex items-center gap-3 rounded-2xl border-2 px-3 py-3 ${
+      className={`snowcap relative flex items-center gap-3 rounded-2xl border-2 px-3 py-3 ${
         flawless ? 'border-ok-300 bg-ok-50' : 'border-slate-100 bg-white shadow-sm'
       }`}
     >

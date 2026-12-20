@@ -103,12 +103,33 @@ export function SetupScreen({
           </button>
         </div>
 
-        <header className="mt-6 animate-fade-up sm:mt-10">
-          <h1 className="brand-text w-fit pb-1 text-[clamp(2.5rem,15.5vw,5.5rem)] leading-[0.92] font-black tracking-[-0.04em]">
+        <header className="relative mt-6 animate-fade-up sm:mt-10">
+          {/* Weihnachtsversion: Tannenzweig mit zwei Kugeln */}
+          <svg viewBox="0 0 120 80" className="xmas-only pointer-events-none absolute -top-2 right-0 w-24 sm:w-32" aria-hidden="true">
+            <path d="M8 22C40 30 72 34 116 30" fill="none" stroke="#7c4a1e" strokeWidth="3" strokeLinecap="round" />
+            {[14, 26, 38, 50, 62, 74, 86, 98, 108].map((x, i) => (
+              <g key={x} stroke="#15803d" strokeWidth="2.6" strokeLinecap="round">
+                <path d={`M${x} ${24 + i * 0.7}l-6 -11`} />
+                <path d={`M${x} ${24 + i * 0.7}l-7 9`} />
+                <path d={`M${x + 4} ${25 + i * 0.7}l-3 -12`} stroke="#16a34a" />
+                <path d={`M${x + 4} ${25 + i * 0.7}l-4 10`} stroke="#16a34a" />
+              </g>
+            ))}
+            <path d="M44 31v14" stroke="#ca8a04" strokeWidth="1.5" />
+            <circle cx="44" cy="52" r="8" fill="#dc2626" />
+            <circle cx="41" cy="49" r="2.2" fill="#fff" opacity="0.6" />
+            <path d="M84 33v22" stroke="#ca8a04" strokeWidth="1.5" />
+            <circle cx="84" cy="61" r="7" fill="#f59e0b" />
+            <circle cx="81.5" cy="58.5" r="2" fill="#fff" opacity="0.6" />
+            <path d="M20 18c10-4 30-2 40 4M70 22c12-4 28-4 40 2" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+          </svg>
+          <h1 className="snowcap relative brand-text w-fit pb-1 text-[clamp(2.5rem,15.5vw,5.5rem)] leading-[0.92] font-black tracking-[-0.04em]">
             DAS
             <br />
             BIERSPIEL
-            <KoelschGlass className="ml-[0.12em] inline-block h-[0.9em] w-[0.45em] align-[-0.02em]" />
+            <span className="xmas-hat relative ml-[0.12em] inline-block h-[0.9em] w-[0.45em] align-[-0.02em]">
+              <KoelschGlass className="block size-full" />
+            </span>
           </h1>
           <p className="mt-4 text-xl font-bold text-slate-800 italic">60 Minuten. Alle müssen liefern!</p>
           <p className="mt-1.5 text-base font-medium text-slate-500">Das zeitbasierte Gruppenspiel zum Vorwärtskommen.</p>
@@ -178,7 +199,7 @@ export function SetupScreen({
               {players.map((player, index) => (
                 <li
                   key={player.id}
-                  className="flex animate-fade-up items-center gap-3 rounded-2xl border border-slate-100 bg-white py-2 pr-2 pl-3 shadow-sm"
+                  className="snowcap relative flex animate-fade-up items-center gap-3 rounded-2xl border border-slate-100 bg-white py-2 pr-2 pl-3 shadow-sm"
                 >
                   <button
                     type="button"
@@ -223,7 +244,7 @@ export function SetupScreen({
             SPIELMODUS
           </h2>
           <label
-            className={`mt-3 flex items-start gap-4 rounded-2xl border-2 p-5 transition ${
+            className={`snowcap relative mt-3 flex items-start gap-4 rounded-2xl border-2 p-5 transition ${
               malte
                 ? 'cursor-not-allowed border-slate-200 bg-white opacity-50'
                 : slowGroupEnabled
@@ -270,7 +291,7 @@ export function SetupScreen({
           </label>
           {/* Malte Spezial: links und rechts vom Schriftzug je eine Rundumleuchte – sie drehen sich, sobald es an ist. */}
           <label
-            className={`mt-3 flex cursor-pointer items-start gap-4 rounded-2xl border-2 p-5 transition ${
+            className={`snowcap relative mt-3 flex cursor-pointer items-start gap-4 rounded-2xl border-2 p-5 transition ${
               malte
                 ? 'border-red-400 bg-linear-to-br from-red-50 to-yellow-50 shadow-md shadow-red-500/10'
                 : 'border-slate-200 bg-white hover:border-red-200'
@@ -335,13 +356,13 @@ export function SetupScreen({
         )}
       </main>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 bg-linear-to-t from-(--page-bg) from-60% to-transparent pt-10">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-linear-to-t from-(--page-bg) from-60% to-transparent pt-10">
         <div className="pointer-events-auto mx-auto w-full max-w-xl px-5 pb-safe">
           <button
             type="button"
             onClick={onStart}
             disabled={startBlocker !== null}
-            className={`h-16 w-full rounded-2xl bg-green-600 text-lg font-extrabold tracking-[0.14em] text-white shadow-lg shadow-green-600/30 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none ${
+            className={`snowcap relative h-16 w-full rounded-2xl bg-green-600 text-lg font-extrabold tracking-[0.14em] text-white shadow-lg shadow-green-600/30 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none ${
               malte && startBlocker === null ? 'hazard' : ''
             }`}
           >
@@ -372,6 +393,7 @@ export function SetupScreen({
           name={picking.name}
           index={players.indexOf(picking)}
           current={picking.avatar}
+          taken={players.filter((p) => p.id !== picking.id && p.avatar).map((p) => p.avatar!)}
           onSelect={(avatar) => onPlayerAvatarChange(picking.id, avatar)}
           onClose={() => setPickingFor(null)}
         />

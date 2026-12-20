@@ -40,6 +40,8 @@ import type { SoundCue } from './game/feedback';
 import { getErrorCounts } from './game/stats';
 import { useGame } from './hooks/useGame';
 import { useBierwissen } from './hooks/useBierwissen';
+import { Snowfall } from './components/Snowfall';
+import { useChristmas } from './hooks/useChristmas';
 import { useSchlemmersonntag } from './hooks/useSchlemmersonntag';
 import { useSettings } from './hooks/useSettings';
 import { useWakeLock } from './hooks/useWakeLock';
@@ -59,6 +61,7 @@ export default function App() {
   const inGame = state.status === 'running' || state.status === 'extension-decision';
 
   useWakeLock(inGame);
+  const christmas = useChristmas();
   const schlemmer = useSchlemmersonntag(state, now, settings.soundEnabled);
   const bierwissen = useBierwissen(state, now, settings.soundEnabled, schlemmer.busy);
 
@@ -179,7 +182,9 @@ export default function App() {
 
   return (
     <>
-      {screen}
+      {christmas && <Snowfall />}
+      {/* Eigene Ebene, damit der Schneefall hinter den Karten bleibt */}
+      <div className="relative z-[1]">{screen}</div>
       {malteTheme && <div className="malte-vignette" aria-hidden="true" />}
       {state.status === 'running' && liveRounds.length > 0 && !liveRounds.some((e) => e.phaseEnded) && (
         <RoundBanner

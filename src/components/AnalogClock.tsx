@@ -12,6 +12,17 @@ export function AnalogClock({ now, className = '' }: { now: number; className?: 
   return (
     <svg viewBox="0 0 200 200" className={className} role="img" aria-label={`Uhrzeit ${timeFormat.format(date)} Uhr`}>
       <circle cx="100" cy="100" r="96" strokeWidth="3" className="fill-(--surface) stroke-slate-200" />
+      {/* Weihnachtsversion: Schnee auf dem oberen Rand der Uhr */}
+      <g className="xmas-only" style={{ filter: 'drop-shadow(0 1px 1px rgb(15 23 42 / 0.2))' }}>
+        <path d="M22 46A96 96 0 0 1 178 46" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" />
+        <circle cx="52" cy="18" r="6" fill="#fff" />
+        <circle cx="78" cy="6.5" r="6.5" fill="#fff" />
+        <circle cx="104" cy="3.5" r="7" fill="#fff" />
+        <circle cx="131" cy="8" r="6" fill="#fff" />
+        <circle cx="155" cy="22" r="5.5" fill="#fff" />
+        <circle cx="92" cy="10" r="2.6" fill="#fff" />
+        <circle cx="118" cy="11" r="2.4" fill="#fff" />
+      </g>
       {Array.from({ length: 60 }, (_, i) => {
         const hourMark = i % 5 === 0;
         return (

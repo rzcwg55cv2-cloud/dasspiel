@@ -69,6 +69,18 @@ export function alignToNextMinute(time: number): number {
   return Math.ceil(time / MINUTE_MS) * MINUTE_MS;
 }
 
+/**
+ * Eine Verlängerung setzt den ursprünglichen Rundenrhythmus fort: Sie beginnt zum nächsten
+ * Zeitpunkt im Raster der ersten Phase (alle 10 bzw. bei Malte Spezial alle 5 Minuten ab dem
+ * Spielbeginn). Die Runden enden also weiter zu denselben Minuten wie vorher.
+ */
+export function alignToRoundGrid(now: number, state: GameState): number {
+  const anchor = alignToNextMinute(state.startedAt ?? now);
+  const roundMs = getGroupRoundDuration(state.mode, 'main') * 1000;
+  if (now <= anchor) return anchor;
+  return anchor + Math.ceil((now - anchor) / roundMs) * roundMs;
+}
+
 // ---------------------------------------------------------------------------
 // Taktgruppen
 // ---------------------------------------------------------------------------
@@ -403,7 +415,7 @@ export function extendGame(state: GameState, now: number): Transition {
       ...current,
       status: 'running',
       extensionCount,
-      phaseStartedAt: alignToNextMinute(now),
+      phaseStartedAt: alignToRoundGrid(now, current),
       completedPlaySeconds: getPhaseOffset(extensionCount),
       currentRound: firstRound('main'),
       currentConfirmations: {},

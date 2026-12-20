@@ -99,9 +99,9 @@ describe('Speichern und Wiederherstellen', () => {
 
   it('Reload nach endgültigem Spielende', () => {
     let state = advance(startedGame(PLAYERS, 'malte'), T0 + 60 * MIN).state;
-    state = extendGame(state, T0 + 62 * MIN).state;
-    state = advance(state, T0 + 92 * MIN).state;
-    state = finishGame(state, T0 + 93 * MIN).state;
+    state = extendGame(state, T0 + 62 * MIN).state; // startet im Raster um T0 + 70
+    state = advance(state, T0 + 100 * MIN).state;
+    state = finishGame(state, T0 + 101 * MIN).state;
     const reloaded = reload(state, T0 + 24 * 60 * MIN);
     expect(reloaded.state).toEqual(state);
   });

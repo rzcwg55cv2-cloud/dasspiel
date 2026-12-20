@@ -128,12 +128,12 @@ describe('15-Minuten-Takt: Ablauf', () => {
 
   it('Verlängerung: 2 Runden à 15 Minuten neben 3 Runden à 10 Minuten', () => {
     const decision = advance(mixedGame(), T0 + 60 * MIN).state;
-    const extended = extendGame(decision, T0 + 65 * MIN).state;
+    const extended = extendGame(decision, T0 + 70 * MIN).state;
     expect(extended.currentRound).toBe(7);
     expect(extended.slow?.currentRound).toBe(5);
-    expect(advance(extended, T0 + 80 * MIN).state.slow?.currentRound).toBe(6);
+    expect(advance(extended, T0 + 85 * MIN).state.slow?.currentRound).toBe(6);
 
-    const end = advance(extended, T0 + 95 * MIN).state;
+    const end = advance(extended, T0 + 100 * MIN).state;
     expect(end.status).toBe('extension-decision');
     expect(end.roundHistory).toHaveLength(9);
     expect(end.slow?.roundHistory).toHaveLength(6);

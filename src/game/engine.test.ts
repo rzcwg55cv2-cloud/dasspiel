@@ -112,11 +112,18 @@ describe('Rundenenden zur vollen Minute', () => {
     expect(startGame(setupState(PLAYERS), T0 + 1).state.phaseStartedAt).toBe(T0 + MIN);
   });
 
-  it('auch nach einer Verlängerung enden die Runden zur vollen Minute', () => {
-    const decision = advance(startedGame(PLAYERS), T0 + 60 * MIN).state;
+  it('eine Verlängerung setzt den ursprünglichen Rundenrhythmus fort', () => {
+    // Start 18:00:12 → Runden enden zu :11, :21, … – auch nach der Verlängerung
+    const game = startGame(setupState(PLAYERS), T0 + 12 * SEC).state;
+    const decision = advance(game, T0 + 61 * MIN).state;
     const extended = extendGame(decision, T0 + 72 * MIN + 30 * SEC).state;
-    expect(extended.phaseStartedAt).toBe(T0 + 73 * MIN);
-    expect(advance(extended, T0 + 83 * MIN).state.roundHistory.at(-1)?.completedAt).toBe(T0 + 83 * MIN);
+    expect(extended.phaseStartedAt).toBe(T0 + 81 * MIN);
+    expect(advance(extended, T0 + 91 * MIN).state.roundHistory.at(-1)?.completedAt).toBe(T0 + 91 * MIN);
+    // Malte Spezial: Raster alle 5 Minuten
+    const malte = advance(startedGame(PLAYERS, 'malte'), T0 + 60 * MIN).state;
+    expect(extendGame(malte, T0 + 62 * MIN).state.phaseStartedAt).toBe(T0 + 65 * MIN);
+    // Genau auf dem Raster: keine Wartezeit
+    expect(extendGame(decision, T0 + 81 * MIN).state.phaseStartedAt).toBe(T0 + 81 * MIN);
   });
 
   it('Malte Spezial: erste Runde bis zur vollen Minute, dann alle 5 Minuten', () => {
@@ -195,7 +202,7 @@ describe('Malte Spezial', () => {
 describe('Verlängerungen', () => {
   it('normale Verlängerung: drei Runden à 10 Minuten, exakt 30 Minuten', () => {
     const decision = advance(startedGame(PLAYERS), T0 + 60 * MIN).state;
-    const extendAt = T0 + 75 * MIN; // 15 Minuten Entscheidungspause
+    const extendAt = T0 + 80 * MIN; // 20 Minuten Entscheidungspause (genau im Rundenraster)
     const extended = extendGame(decision, extendAt).state;
 
     expect(extended.status).toBe('running');
@@ -217,10 +224,10 @@ describe('Verlängerungen', () => {
 
   it('Malte-Spezial-Verlängerung: sechs Runden à 5 Minuten (Runden 13–18)', () => {
     const decision = advance(startedGame(PLAYERS, 'malte'), T0 + 60 * MIN).state;
-    const extended = extendGame(decision, T0 + 61 * MIN).state;
+    const extended = extendGame(decision, T0 + 61 * MIN).state; // startet im Raster um T0 + 65
     expect(extended.currentRound).toBe(13);
-    expect(advance(extended, T0 + 61 * MIN + 25 * MIN).state.currentRound).toBe(18);
-    const end = advance(extended, T0 + 61 * MIN + 30 * MIN).state;
+    expect(advance(extended, T0 + 65 * MIN + 25 * MIN).state.currentRound).toBe(18);
+    const end = advance(extended, T0 + 65 * MIN + 30 * MIN).state;
     expect(end.status).toBe('extension-decision');
     expect(end.roundHistory.map((r) => r.roundNumber)).toEqual(Array.from({ length: 18 }, (_, i) => i + 1));
   });
@@ -230,9 +237,9 @@ describe('Verlängerungen', () => {
     let t = T0 + 60 * MIN;
     state = advance(state, t).state;
     for (let i = 1; i <= 3; i += 1) {
-      t += 2 * MIN; // Entscheidungspause
+      t += 2 * MIN; // Entscheidungspause – die Verlängerung startet zum nächsten Rasterpunkt
       state = extendGame(state, t).state;
-      t += 30 * MIN;
+      t = state.phaseStartedAt! + 30 * MIN;
       state = advance(state, t).state;
       expect(state.status).toBe('extension-decision');
       expect(state.extensionCount).toBe(i);
@@ -383,7 +390,7 @@ describe('Spielende und Neustart', () => {
   it('gleiche Gruppe: gleiche Teilnehmer und Modus, alles andere zurückgesetzt', () => {
     let state = advance(startedGame(PLAYERS, 'malte'), T0 + 60 * MIN).state;
     state = extendGame(state, T0 + 61 * MIN).state;
-    state = advance(state, T0 + 91 * MIN).state;
+    state = advance(state, T0 + 95 * MIN).state;
     state = finishGame(state, T0 + 92 * MIN).state;
 
     const restarted = restartWithSameGroup(state, T0 + 100 * MIN).state;

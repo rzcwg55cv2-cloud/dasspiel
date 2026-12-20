@@ -45,12 +45,19 @@ export function GameScreen({ state, errorCounts, liveRounds, now, onToggle, onTo
   };
 
   return (
-    <div className={`mx-auto min-h-dvh w-full px-5 pt-safe pb-safe ${twoGroups ? 'max-w-5xl' : 'max-w-2xl'}`}>
-      <section aria-label="Uhrzeit">
+    <div
+      className={`mx-auto min-h-dvh w-full px-safe pt-safe pb-safe quer:grid quer:max-w-6xl quer:grid-cols-2 quer:items-start quer:gap-6 quer:lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] ${
+        twoGroups ? 'max-w-5xl' : 'max-w-2xl'
+      }`}
+    >
+      {/* Querformat: Uhr und Gläser links (bleiben stehen), Takte und Namen rechts */}
+      <section aria-label="Uhrzeit" className="quer:sticky quer:top-0 quer:flex quer:min-h-dvh quer:flex-col quer:justify-center quer:py-3">
         <header className="relative flex flex-col items-center pt-1 text-center">
           <span className="flex items-end gap-0.5">
-            <span className="brand-text text-[1.512rem] leading-[2.1rem] font-black tracking-[0.16em] max-[389px]:text-[1.3rem] max-[359px]:text-[1.1rem]">DAS BIERSPIEL</span>
-            <KoelschGlass className="mb-[0.22rem] h-[2.376rem] w-[1.188rem] max-[389px]:h-[2.05rem] max-[389px]:w-[1.025rem] max-[359px]:h-[1.75rem] max-[359px]:w-[0.875rem]" />
+            <span className="snowcap snowcap-sm relative brand-text text-[1.512rem] leading-[2.1rem] font-black tracking-[0.16em] max-[389px]:text-[1.3rem] max-[359px]:text-[1.1rem] quer:max-lg:text-[1.15rem] quer:max-lg:leading-7">DAS BIERSPIEL</span>
+            <span className="xmas-hat relative mb-[0.22rem] inline-block quer:max-lg:mb-[0.1rem]">
+              <KoelschGlass className="block h-[2.376rem] w-[1.188rem] max-[389px]:h-[2.05rem] max-[389px]:w-[1.025rem] max-[359px]:h-[1.75rem] max-[359px]:w-[0.875rem]" />
+            </span>
           </span>
           <span
             className={`mt-1.5 rounded-full px-3 py-1 text-[11px] font-bold tracking-[0.25em] ${
@@ -70,18 +77,23 @@ export function GameScreen({ state, errorCounts, liveRounds, now, onToggle, onTo
         </header>
 
         {/* Uhrzeit in der Mitte, daneben je Takt ein Kölschglas, das sich mit der Runde leert. */}
-        <div className="mt-5 flex items-center justify-center gap-3 sm:gap-8">
+        <div className="mt-5 flex items-center justify-center gap-3 sm:gap-8 quer:mt-3 quer:gap-3">
           <RoundGlass state={state} group={groups[0]} now={now} />
-          <AnalogClock now={now} className="block size-[min(52vw,15rem)] shrink-0 drop-shadow-sm sm:size-72" />
+          <AnalogClock
+            now={now}
+            className="block size-[min(52vw,15rem)] shrink-0 drop-shadow-sm sm:size-72 quer:size-[min(54vh,calc(50vw-10rem),22rem)] quer:lg:size-[min(54vh,calc(40vw-11rem),22rem)]"
+          />
           {twoGroups ? (
             <RoundGlass state={state} group={groups[1]} now={now} />
           ) : (
-            <div className="w-12 shrink-0 sm:w-16" aria-hidden="true" />
+            <div className="w-12 shrink-0 sm:w-16 quer:max-lg:w-10" aria-hidden="true" />
           )}
         </div>
       </section>
 
-      <div className={`mt-6 grid grid-cols-1 gap-4 ${twoGroups ? 'md:grid-cols-2' : ''}`}>
+      <div
+        className={`mt-6 grid grid-cols-1 gap-4 quer:mt-0 quer:py-3 ${twoGroups ? 'md:grid-cols-2 quer:grid-cols-1 quer:lg:grid-cols-2' : ''}`}
+      >
         {groups.map((group) => {
           const clock = getClock(state, now, group);
           const track = getTrack(state, group);
@@ -98,7 +110,7 @@ export function GameScreen({ state, errorCounts, liveRounds, now, onToggle, onTo
               labelled={twoGroups}
             >
               <DeliveryStatus confirmations={track.currentConfirmations} players={players} />
-              <ul className={`mt-3 grid grid-cols-1 gap-2 ${twoGroups ? '' : 'md:grid-cols-2'}`}>
+              <ul className={`mt-3 grid grid-cols-1 gap-2 ${twoGroups ? '' : 'md:grid-cols-2 quer:grid-cols-1 quer:lg:grid-cols-2'}`}>
                 {players.map((player) => {
                   const isConfirmed = track.currentConfirmations[player.id] === true;
                   const missed = !isConfirmed && missedIds.has(player.id);
@@ -150,7 +162,7 @@ function GroupPanel({ group, title, clock, history, labelled, children }: GroupP
   return (
     <section
       aria-label={labelled ? title : 'Teilnehmer'}
-      className={`rounded-3xl border-2 p-3 transition-colors sm:p-4 ${frame}`}
+      className={`relative rounded-3xl border-2 p-3 transition-colors sm:p-4 ${labelled ? 'snowcap' : ''} ${frame}`}
     >
       <div className="flex items-center justify-between gap-3 px-1 pb-2">
         <div>
@@ -160,7 +172,14 @@ function GroupPanel({ group, title, clock, history, labelled, children }: GroupP
             </p>
           )}
           <p className={`font-bold text-slate-400 ${labelled ? 'mt-1 text-xs tracking-[0.25em]' : 'text-sm tracking-[0.3em]'}`}>
-            RUNDE <span className={`tabular ${slow ? 'text-green-600' : 'text-yellow-700'}`}>{clock.roundNumber}</span>
+            RUNDE{' '}
+            <span
+              className={`tabular inline-block ${slow ? 'text-green-600' : 'text-yellow-700'} ${
+                isNewRound(clock) ? 'animate-round-blink' : ''
+              }`}
+            >
+              {clock.roundNumber}
+            </span>
             <span className="tabular ml-2 text-slate-300">/ {clock.lastRoundOfPhase}</span>
           </p>
         </div>
@@ -174,20 +193,22 @@ function GroupPanel({ group, title, clock, history, labelled, children }: GroupP
 /** Kölschglas eines Takts: leert sich mit der laufenden Runde und ist zum Rundenende leer. */
 function RoundGlass({ state, group, now }: { state: GameState; group: GroupId; now: number }) {
   const clock = getClock(state, now, group);
-  if (!clock) return <div className="w-12 shrink-0 sm:w-16" aria-hidden="true" />;
+  if (!clock) return <div className="w-12 shrink-0 sm:w-16 quer:max-lg:w-10" aria-hidden="true" />;
   // Die erste Runde einer Phase kann bis zu 59 s länger sein – so lange bleibt das Glas voll.
   const level = Math.min(1, clock.roundRemainingMs / clock.roundDurationMs);
   const slow = group === 'slow';
   const minutes = getGroupRoundDuration(state.mode, group) / 60;
   return (
-    <div className="flex w-12 shrink-0 flex-col items-center gap-2 sm:w-16">
-      <KoelschGlass
-        level={level}
-        className="h-24 w-12 drop-shadow-sm sm:h-32 sm:w-16"
-        role="img"
-        aria-hidden={false}
-        aria-label={`${minutes}-Minuten-Takt: Glas noch zu ${Math.round(level * 100)} % voll`}
-      />
+    <div className="flex w-12 shrink-0 flex-col items-center gap-2 sm:w-16 quer:max-lg:w-10">
+      <span className="snowcap snowcap-sm relative block">
+        <KoelschGlass
+          level={level}
+          className="block h-24 w-12 drop-shadow-sm sm:h-32 sm:w-16 quer:max-lg:h-20 quer:max-lg:w-10"
+          role="img"
+          aria-hidden={false}
+          aria-label={`${minutes}-Minuten-Takt: Glas noch zu ${Math.round(level * 100)} % voll`}
+        />
+      </span>
       <span
         className={`tabular rounded-full px-2 py-0.5 text-[10px] font-black tracking-[0.06em] whitespace-nowrap ${
           slow ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-800'
@@ -200,8 +221,17 @@ function RoundGlass({ state, group, now }: { state: GameState; group: GroupId; n
 }
 
 /** Ein Segment pro Runde der Spielphase: grün = alle haben geliefert, rot = mindestens ein X. */
+/** Die ersten Sekunden einer neuen Runde blinkt deren Anzeige, damit man sieht, welche Runde läuft. */
+const NEW_ROUND_BLINK_MS = 8000;
+
+function isNewRound(clock: GameClock): boolean {
+  const elapsed = clock.roundDurationMs - clock.roundRemainingMs;
+  return elapsed >= 0 && elapsed < NEW_ROUND_BLINK_MS;
+}
+
 function RoundStrip({ clock, history }: { clock: GameClock; history: RoundResult[] }) {
   const phaseRounds = history.slice(clock.lastRoundOfPhase - clock.roundsInPhase);
+  const blink = isNewRound(clock);
   return (
     <div className="mt-1 mb-3 flex gap-1 px-1" aria-hidden="true">
       {Array.from({ length: clock.roundsInPhase }, (_, index) => {
@@ -210,8 +240,8 @@ function RoundStrip({ clock, history }: { clock: GameClock; history: RoundResult
           const perfect = Object.values(phaseRounds[index]?.playerResults ?? {}).every(Boolean);
           fill = perfect ? 'bg-ok-400' : 'bg-red-400';
         } else if (index === clock.roundInPhase - 1) {
-          // Laufende Runde ohne Füllstand – die Restzeit bleibt geheim.
-          fill = 'bg-slate-300';
+          // Laufende Runde ohne Füllstand – die Restzeit bleibt geheim. Zu Rundenbeginn blinkt sie.
+          fill = blink ? 'bg-amber-400 animate-round-blink' : 'bg-slate-300';
         }
         return <div key={index} className={`h-2 flex-1 rounded-full ${fill}`} />;
       })}
@@ -272,7 +302,7 @@ function PlayerRow({ name, avatar, index, errors, mark, penalty, penaltyPaid, on
         : 'border-slate-100 bg-white shadow-sm hover:border-slate-200';
   return (
     <div
-      className={`relative flex min-h-[76px] w-full items-center gap-3.5 rounded-2xl border-2 py-2.5 pr-3 pl-3 text-left transition [&:has(>button:active)]:scale-[0.985] ${tone}`}
+      className={`snowcap relative flex min-h-[76px] w-full items-center gap-3.5 rounded-2xl border-2 py-2.5 pr-3 pl-3 text-left transition [&:has(>button:active)]:scale-[0.985] ${tone}`}
     >
       <button
         type="button"
@@ -318,15 +348,20 @@ function PenaltyBadge({ name, count, paid, onTap }: { name: string; count: numbe
       onClick={onTap}
       aria-pressed={paid}
       aria-label={`${name}: ${label} ${paid ? 'abgehakt' : 'abhaken'}`}
-      className={`pointer-events-auto relative z-10 inline-flex shrink-0 items-center gap-1 rounded-lg border-2 py-0.5 pr-2 pl-1.5 text-[11px] font-black tracking-[0.12em] whitespace-nowrap transition before:absolute before:-inset-2 before:content-[''] active:scale-95 ${tone}`}
+      className={`pointer-events-auto relative z-10 inline-flex shrink-0 items-center gap-1 rounded-lg border-2 py-0.5 pr-1 pl-1.5 text-[11px] font-black tracking-[0.12em] whitespace-nowrap transition before:absolute before:-inset-2 before:content-[''] active:scale-95 ${tone}`}
     >
-      {paid ? (
-        <CheckIcon className="size-4" strokeWidth={3} />
-      ) : (
-        <KoelschGlass className="h-4 w-2" />
-      )}
+      <KoelschGlass className="h-4 w-2" />
       {count > 1 && <span className="tabular">{count}×</span>}
       STRAFBIER
+      {/* Kreis zum Abhaken – wie bei der Lieferung */}
+      <span
+        className={`ml-0.5 grid size-[18px] place-items-center rounded-full border-2 ${
+          paid ? 'border-ok-500 bg-ok-500 text-white' : 'border-current bg-white/90'
+        }`}
+        aria-hidden="true"
+      >
+        {paid && <CheckIcon className="size-3 animate-pop" strokeWidth={4} />}
+      </span>
     </button>
   );
 }
