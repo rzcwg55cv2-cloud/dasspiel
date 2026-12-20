@@ -10,7 +10,8 @@ import { RoundBanner } from './components/RoundBanner';
 import { SchlemmerPopup } from './components/SchlemmerPopup';
 import { SetupScreen } from './components/SetupScreen';
 import { estimateBeer } from './game/beer';
-import { getClock, getStartBlocker } from './game/engine';
+import { areSpecialGroupsEnabled, getClock, getStartBlocker } from './game/engine';
+import { GROUP_ORDER } from './game/rules';
 
 /** Abstand (Sekunden), wenn beide Gruppen gleichzeitig einen Ton bekommen. */
 const SOUND_GAP = 1.1;
@@ -194,7 +195,7 @@ export default function App() {
           events={liveRounds}
           players={state.players}
           mode={state.mode}
-          showGroups={state.slow !== null}
+          showGroups={state.slow !== null || state.fast !== null}
         />
       )}
       {menuOpen && state.status !== 'finished' && (
@@ -205,7 +206,11 @@ export default function App() {
             sounds.unlock();
             sounds.play(kind, group);
           }}
-          showSlowGroup={state.slow !== null || (state.status === 'setup' && state.slowGroupEnabled && state.mode === 'normal')}
+          soundGroups={GROUP_ORDER.filter(
+            (group) =>
+              group === 'main' ||
+              (state.status === 'setup' ? areSpecialGroupsEnabled(state) : state[group] !== null),
+          )}
           onOpenGuide={openGuide}
           onClose={closeMenu}
           onCancelGame={inGame ? actions.cancel : undefined}

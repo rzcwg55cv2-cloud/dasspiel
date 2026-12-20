@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { GLASS_LITERS, type BeerEstimate } from '../game/beer';
 import type { AddPlayerError, StartBlocker } from '../game/engine';
 import { formatLiters } from '../game/format';
-import { MAX_NAME_LENGTH, SLOW_ROUND_DURATION, getRoundDuration, getRoundsInPhase } from '../game/rules';
+import { MAX_NAME_LENGTH, SLOW_ROUND_DURATION, FAST_ROUND_DURATION, getRoundDuration, getRoundsInPhase } from '../game/rules';
 import type { GameMode, GroupId, Player } from '../game/types';
 import { Avatar } from './Avatar';
 import { AvatarPicker } from './AvatarPicker';
@@ -72,9 +72,16 @@ export function SetupScreen({
   const malte = mode === 'malte';
   const roundMinutes = getRoundDuration(mode) / 60;
   const rounds = getRoundsInPhase(getRoundDuration(mode), 0);
-  // Malte Spezial bleibt extra: Den 15-Minuten-Takt gibt es nur im Modus Normal.
+  // Malte Spezial bleibt extra: Die Spezialtakte (7,5 und 15 Minuten) gibt es nur im Modus Normal.
   const showGroups = slowGroupEnabled && !malte;
   const slowCount = showGroups ? players.filter((p) => p.group === 'slow').length : 0;
+  const fastCount = showGroups ? players.filter((p) => p.group === 'fast').length : 0;
+  const specialSummary = [
+    fastCount > 0 && `${fastCount} im 7,5-Minuten-Takt`,
+    slowCount > 0 && `${slowCount} im 15-Minuten-Takt`,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -291,18 +298,18 @@ export function SetupScreen({
                   showGroups ? 'text-green-700' : 'text-slate-900'
                 }`}
               >
-                15-MINUTEN-TAKT
+                SPEZIALTAKTE
               </span>
               <span className="mt-1 block text-slate-500 italic">
                 {malte
                   ? 'Nicht bei Malte Spezial.'
-                  : 'Einzelne spielen im 15-Minuten-Takt mit.'}
+                  : 'Einzelne spielen im 7,5- oder 15-Minuten-Takt mit.'}
               </span>
               {showGroups && (
                 <span className="mt-2 block text-sm font-semibold text-green-700">
-                  {slowCount === 0
-                    ? 'Tippe oben bei einzelnen Teilnehmern auf „15“.'
-                    : `${slowCount} ${slowCount === 1 ? 'Person spielt' : 'Personen spielen'} im 15-Minuten-Takt.`}
+                  {specialSummary === ''
+                    ? 'Tippe oben bei einzelnen Teilnehmern auf „7,5“ oder „15“.'
+                    : `${specialSummary}.`}
                 </span>
               )}
             </span>
@@ -353,6 +360,16 @@ export function SetupScreen({
             <span className="tabular font-medium">
               {rounds} Runden à {roundMinutes} Minuten
             </span>
+            {fastCount > 0 && (
+              <>
+                <span className="rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-bold tracking-[0.15em] text-orange-700">
+                  7,5 MIN.
+                </span>
+                <span className="tabular font-medium">
+                  {getRoundsInPhase(FAST_ROUND_DURATION, 0)} Runden à 7,5 Minuten
+                </span>
+              </>
+            )}
             {slowCount > 0 && (
               <>
                 <span className="rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-bold tracking-[0.15em] text-green-700">
@@ -424,7 +441,7 @@ export function SetupScreen({
   );
 }
 
-/** Umschalter „10 | 15“: In welchem Takt spielt diese Person? */
+/** Umschalter „7,5 | 10 | 15“: In welchem Takt spielt diese Person? */
 function GroupToggle({ name, group, onChange }: { name: string; group: GroupId; onChange: (group: GroupId) => void }) {
   const option = (value: GroupId, label: string, active: string) => (
     <button
@@ -441,6 +458,7 @@ function GroupToggle({ name, group, onChange }: { name: string; group: GroupId; 
   );
   return (
     <div role="group" aria-label={`Takt für ${name}`} className="flex shrink-0 rounded-xl bg-slate-100 p-0.5">
+      {option('fast', '7,5', 'bg-orange-500 text-white shadow-sm')}
       {option('main', '10', 'bg-yellow-400 text-yellow-950 shadow-sm')}
       {option('slow', '15', 'bg-green-500 text-white shadow-sm')}
     </div>

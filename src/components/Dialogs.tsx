@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { SoundKind } from '../game/feedback';
+import { getGroupTitle } from '../game/rules';
 import type { GroupId, Settings } from '../game/types';
+import { GROUP_STYLE } from './groupStyle';
 import { CheckIcon, ChevronIcon, CloseIcon, SpeakerIcon } from './icons';
 
 /** So lange leuchtet ein Testknopf – etwa so lange, wie sein Ton dauert. */
@@ -64,8 +66,8 @@ interface MenuProps {
   settings: Settings;
   onChange: (patch: Partial<Settings>) => void;
   onTestSound: (kind: SoundKind, group: GroupId) => void;
-  /** Testknöpfe auch für die eigenen Töne des 15-Minuten-Takts zeigen. */
-  showSlowGroup: boolean;
+  /** Takte, für die es Testknöpfe gibt (Haupttakt plus ggf. Spezialtakte mit eigenen Tönen). */
+  soundGroups: GroupId[];
   onOpenGuide: () => void;
   onClose: () => void;
   /** Nur während eines Spiels vorhanden. */
@@ -76,7 +78,7 @@ export function MenuSheet({
   settings,
   onChange,
   onTestSound,
-  showSlowGroup,
+  soundGroups,
   onOpenGuide,
   onClose,
   onCancelGame,
@@ -166,15 +168,11 @@ export function MenuSheet({
             onChange={(e) => onChange({ soundVolume: Number(e.target.value) / 100 })}
             className="mt-2 h-8 w-full cursor-pointer accent-green-600"
           />
-          {(showSlowGroup ? (['main', 'slow'] as const) : (['main'] as const)).map((group) => (
+          {soundGroups.map((group) => (
             <div key={group} className="mt-4">
-              {showSlowGroup && (
-                <p
-                  className={`mb-1.5 text-[11px] font-black tracking-[0.2em] ${
-                    group === 'slow' ? 'text-green-700' : 'text-yellow-700'
-                  }`}
-                >
-                  {group === 'slow' ? '15-MINUTEN-TAKT' : '10-MINUTEN-TAKT'}
+              {soundGroups.length > 1 && (
+                <p className={`mb-1.5 text-[11px] font-black tracking-[0.2em] ${GROUP_STYLE[group].title}`}>
+                  {getGroupTitle('normal', group)}
                 </p>
               )}
               <div className="grid grid-cols-2 gap-2">

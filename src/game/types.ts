@@ -5,9 +5,12 @@ export type GameStatus = 'setup' | 'running' | 'extension-decision' | 'finished'
 /**
  * Taktgruppe eines Teilnehmers:
  * - 'main': Haupttakt (10 Minuten, bei Malte Spezial 5 Minuten)
- * - 'slow': 15-Minuten-Gruppe, läuft parallel mit (nur im Modus Normal)
+ * - 'slow': 15-Minuten-Takt, läuft parallel mit (Spezialtakt, nur im Modus Normal)
+ * - 'fast': 7,5-Minuten-Takt, läuft parallel mit (Spezialtakt, nur im Modus Normal)
  */
-export type GroupId = 'main' | 'slow';
+export type GroupId = 'main' | 'slow' | 'fast';
+/** Die Spezialtakte, die parallel zum Haupttakt laufen können. */
+export type SpecialGroupId = Exclude<GroupId, 'main'>;
 
 export interface Player {
   id: string;
@@ -52,7 +55,7 @@ export interface GameState extends TrackState {
   status: GameStatus;
   mode: GameMode;
   players: Player[];
-  /** Haken „15-Minuten-Gruppe“ auf dem Startbildschirm (wirkt nur im Modus Normal). */
+  /** Haken „Spezialtakte“ auf dem Startbildschirm (wirkt nur im Modus Normal). Name aus Kompatibilitätsgründen. */
   slowGroupEnabled: boolean;
   /** Anzahl der +30-Minuten-Verlängerungen. Entspricht dem Index der aktuellen Spielphase. */
   extensionCount: number;
@@ -65,6 +68,8 @@ export interface GameState extends TrackState {
    * Der Haupttakt steht direkt in currentRound, currentConfirmations und roundHistory.
    */
   slow: TrackState | null;
+  /** Rundenstand des 7,5-Minuten-Takts; null, wenn niemand im 7,5-Minuten-Takt spielt. */
+  fast: TrackState | null;
   startedAt: number | null;
   finishedAt: number | null;
 }

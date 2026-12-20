@@ -274,6 +274,7 @@ interface BuzzerSpec {
  * Negativer Gameshow-Buzzer aus tiefen, leicht verstimmten Sägezahn-Impulsen.
  * - Haupttakt: zwei Stöße („mäp-määp“)
  * - 15-Minuten-Gruppe: drei kürzere, etwas höhere Stöße („mäp-mäp-määp“)
+ * - 7,5-Minuten-Takt: vier schnelle, noch höhere Stöße („mäp-mäp-mäp-määp“)
  */
 const BUZZERS: Record<GroupId, BuzzerSpec> = {
   main: {
@@ -289,6 +290,15 @@ const BUZZERS: Record<GroupId, BuzzerSpec> = {
       { offset: 0, duration: 0.15, pitch: 1 },
       { offset: 0.21, duration: 0.15, pitch: 1 },
       { offset: 0.42, duration: 0.5, pitch: 0.94 },
+    ],
+  },
+  fast: {
+    base: 220,
+    pulses: [
+      { offset: 0, duration: 0.1, pitch: 1 },
+      { offset: 0.15, duration: 0.1, pitch: 1 },
+      { offset: 0.3, duration: 0.1, pitch: 1 },
+      { offset: 0.45, duration: 0.45, pitch: 0.92 },
     ],
   },
 };
@@ -330,6 +340,7 @@ function playBuzzer(context: AudioContext, output: AudioNode, start: number, spe
  * Kurzer, heller Erfolgston als aufsteigender Dur-Dreiklang.
  * - Haupttakt: G5 – C6 – E6
  * - 15-Minuten-Gruppe: höher und mit vier Tönen, A5 – C♯6 – E6 – A6
+ * - 7,5-Minuten-Takt: schnell hinauf, H5 – D♯6 – F♯6 – H6
  */
 const CHIMES: Record<GroupId, Array<{ frequency: number; offset: number }>> = {
   main: [
@@ -342,6 +353,12 @@ const CHIMES: Record<GroupId, Array<{ frequency: number; offset: number }>> = {
     { frequency: 1108.73, offset: 0.07 },
     { frequency: 1318.51, offset: 0.14 },
     { frequency: 1760, offset: 0.21 },
+  ],
+  fast: [
+    { frequency: 987.77, offset: 0 },
+    { frequency: 1244.51, offset: 0.05 },
+    { frequency: 1479.98, offset: 0.1 },
+    { frequency: 1975.53, offset: 0.15 },
   ],
 };
 
@@ -470,8 +487,8 @@ function createDecoder(): BaseAudioContext {
 
 export const sounds = new SoundPlayer();
 
-/** Grundton des Tuschs: Haupttakt in C, 15-Minuten-Gruppe einen Ganzton höher in D. */
-const TUSCH_ROOT: Record<GroupId, number> = { main: 261.63, slow: 293.66 };
+/** Grundton des Tuschs: Haupttakt in C, 15-Minuten-Takt in D, 7,5-Minuten-Takt in E. */
+const TUSCH_ROOT: Record<GroupId, number> = { main: 261.63, slow: 293.66, fast: 329.63 };
 
 /**
  * Karnevals-Tusch wie von der Blaskapelle: drei kurze Dur-Akkorde und ein langer Schlussakkord

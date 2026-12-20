@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { formatClock, formatList, formatMinutes } from '../game/format';
 import { getTrack } from '../game/engine';
-import { getGroupLabel, getModeLabel } from '../game/rules';
+import { GROUP_ORDER, getGroupLabel, getGroupMinutes, getGroupTitle, getModeLabel } from '../game/rules';
+import { GROUP_STYLE } from './groupStyle';
 import { computeSummary, type GameSummary, type PlayerStats } from '../game/stats';
 import type { GameMode, GameState, GroupId, RoundResult } from '../game/types';
 import { Avatar, getPlayerColor } from './Avatar';
@@ -30,21 +31,17 @@ const RANK_BADGES = ['bg-amber-400 text-white', 'bg-slate-400 text-white', 'bg-a
 
 const timeFormat = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
 
-/** Überschrift eines Takts (10 Minuten gelb, 15 Minuten grün); ohne 15-Minuten-Takt gibt es keine. */
-function GroupHeading({ group, show }: { group: GroupId; show: boolean }) {
+/** Überschrift eines Takts (7,5 orange, 10 gelb, 15 grün); ohne Spezialtakt gibt es keine. */
+function GroupHeading({ group, mode, show }: { group: GroupId; mode: GameMode; show: boolean }) {
   if (!show) return null;
   return (
-    <p
-      className={`mb-2 w-fit rounded-full px-3 py-1 text-[11px] font-black tracking-[0.2em] ${
-        group === 'slow' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-800'
-      }`}
-    >
-      {group === 'slow' ? '15-MINUTEN-TAKT' : '10-MINUTEN-TAKT'}
+    <p className={`mb-2 w-fit rounded-full px-3 py-1 text-[11px] font-black tracking-[0.2em] ${GROUP_STYLE[group].pill}`}>
+      {getGroupTitle(mode, group)}
     </p>
   );
 }
 
-/** „Runde 3“, mit 15-Minuten-Takt z. B. „Runde 2, 5 (10 Min.) · 3 (15 Min.)“. */
+/** „Runde 3“, mit Spezialtakt z. B. „Runde 2, 5 (10 Min.) · 3 (15 Min.)“. */
 function formatWorstRounds(summary: GameSummary, mode: GameMode, showGroups: boolean): string {
   if (!summary.worstRound) return 'Keine';
   const parts = summary.groups
@@ -58,7 +55,12 @@ function formatWorstRounds(summary: GameSummary, mode: GameMode, showGroups: boo
 }
 
 export function ResultsScreen({ state, onNewGame, onRestart }: Props) {
-  const summary = computeSummary(state);
+  const computed = computeSummary(state);
+  // Anzeige-Reihenfolge der Takte: 7,5 – 10 – 15 Minuten
+  const summary = {
+    ...computed,
+    groups: [...computed.groups].sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)),
+  };
   // Alle haben gleich viele X (für die Kachel „Meiste X“)
   const allTied = summary.playerCount > 1 && summary.mostErrorPlayers.length === summary.playerCount;
   const colorIndex = new Map(state.players.map((p, i) => [p.id, i]));
@@ -85,7 +87,11 @@ export function ResultsScreen({ state, onNewGame, onRestart }: Props) {
           <SummaryItem label="Spielmodus" value={getModeLabel(summary.mode)} tone={summary.mode === 'malte' ? 'red' : 'green'} />
           <SummaryItem label="Gesamtdauer" value={formatMinutes(summary.playedSeconds)} tone="yellow" />
           <SummaryItem
-            label={showGroups ? 'Runden 10 / 15 Min.' : 'Gespielte Runden'}
+            label={
+              showGroups
+                ? `Runden ${summary.groups.map((g) => getGroupMinutes(state.mode, g.group)).join(' / ')} Min.`
+                : 'Gespielte Runden'
+            }
             value={summary.groups.map((g) => g.roundsPlayed).join(' / ')}
             tone="amber"
           />
@@ -96,7 +102,7 @@ export function ResultsScreen({ state, onNewGame, onRestart }: Props) {
         <Section title="RANGLISTE">
           {summary.groups.map(({ group, ranking }) => (
             <div key={group} className="mt-6 first:mt-0">
-              <GroupHeading group={group} show={showGroups} />
+              <GroupHeading group={group} mode={state.mode} show={showGroups} />
               <ol className="space-y-2">
                 {ranking.map((stats) => (
                   <RankingRow key={stats.player.id} stats={stats} colorIndex={colorIndex.get(stats.player.id) ?? 0} />
@@ -122,7 +128,7 @@ export function ResultsScreen({ state, onNewGame, onRestart }: Props) {
             />
             {showGroups ? (
               <>
-                {/* Je Takt, weil der 15-Minuten-Takt weniger Runden hat. */}
+                {/* Je Takt, weil die Takte unterschiedlich viele Runden haben. */}
                 <StatTile
                   label="Schnellste je Gruppe"
                   value={summary.groups
@@ -203,7 +209,7 @@ export function ResultsScreen({ state, onNewGame, onRestart }: Props) {
         <Section title="ÜBERSICHT">
           {summary.groups.map(({ group, ranking }) => (
             <div key={group} className="mt-6 first:mt-0">
-              <GroupHeading group={group} show={showGroups} />
+              <GroupHeading group={group} mode={state.mode} show={showGroups} />
               <ResultMatrix rounds={getTrack(state, group)?.roundHistory ?? []} ranking={ranking} colorIndex={colorIndex} />
             </div>
           ))}
@@ -212,7 +218,7 @@ export function ResultsScreen({ state, onNewGame, onRestart }: Props) {
         <Section title="VERLAUF JE TEILNEHMER">
           {summary.groups.map(({ group, ranking }) => (
             <div key={group} className="mt-6 first:mt-0">
-              <GroupHeading group={group} show={showGroups} />
+              <GroupHeading group={group} mode={state.mode} show={showGroups} />
               <div className="space-y-2">
                 {ranking.map((stats) => (
                   <PlayerHistory key={stats.player.id} stats={stats} colorIndex={colorIndex.get(stats.player.id) ?? 0} />

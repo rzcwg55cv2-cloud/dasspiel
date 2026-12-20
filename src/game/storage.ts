@@ -13,7 +13,7 @@ import {
   getTotalDuration,
   getTotalRounds,
 } from './rules';
-import type { GameMode, GameState, GameStatus, Player, RoundResult, Settings, TrackState } from './types';
+import type { GameMode, GameState, GameStatus, Player, RoundResult, Settings, SpecialGroupId, TrackState } from './types';
 
 export const STATE_KEY = 'das-spiel/state/v1';
 export const SETTINGS_KEY = 'das-spiel/settings/v1';
@@ -126,7 +126,7 @@ function parsePlayers(value: unknown): Player[] | null {
     if (typeof id !== 'string' || id === '' || ids.has(id)) return null;
     if (typeof name !== 'string' || name.trim() === '' || name.length > MAX_NAME_LENGTH) return null;
     // Version 1 kannte noch keine Gruppen: Dann spielen alle im Haupttakt.
-    if (group !== 'main' && group !== 'slow') return null;
+    if (group !== 'main' && group !== 'slow' && group !== 'fast') return null;
     ids.add(id);
     // Unbekannte oder kaputte Avatare fallen einfach weg – dann gibt es die Initiale.
     players.push(typeof avatar === 'string' && avatar.length > 0 && avatar.length <= 16 ? { id, name, group, avatar } : { id, name, group });
@@ -247,16 +247,18 @@ export function parseState(data: unknown): GameState | null {
   if (status === 'running' && !isTimestamp(phaseStartedAt)) return null;
   if (status === 'finished' && !isTimestamp(finishedAt)) return null;
 
-  // 15-Minuten-Spur: nur im Modus Normal und nur mit Teilnehmern in beiden Gruppen.
-  const rawSlow = data.slow ?? null;
-  const slowPlayers = players.filter((p) => p.group === 'slow');
-  const mainPlayers = rawSlow === null ? players : players.filter((p) => p.group === 'main');
-  let slow: TrackState | null = null;
-  if (rawSlow !== null) {
-    if (mode !== 'normal' || slowPlayers.length === 0 || mainPlayers.length === 0) return null;
-    slow = parseTrack(rawSlow, slowPlayers, getGroupRoundDuration(mode, 'slow'), status, extensionCount);
-    if (!slow) return null;
+  // Spezialtakt-Spuren (15 und 7,5 Minuten): nur im Modus Normal und nur mit eigenen Teilnehmern.
+  const special: Record<SpecialGroupId, TrackState | null> = { slow: null, fast: null };
+  for (const group of ['slow', 'fast'] as const) {
+    const raw = data[group] ?? null;
+    if (raw === null) continue;
+    const groupPlayers = players.filter((p) => p.group === group);
+    if (mode !== 'normal' || groupPlayers.length === 0) return null;
+    special[group] = parseTrack(raw, groupPlayers, getGroupRoundDuration(mode, group), status, extensionCount);
+    if (!special[group]) return null;
   }
+  const mainPlayers = players.filter((p) => p.group === 'main' || special[p.group] === null);
+  if (mainPlayers.length === 0) return null;
   const main = parseTrack(data, mainPlayers, getGroupRoundDuration(mode, 'main'), status, extensionCount);
   if (!main) return null;
 
@@ -271,7 +273,8 @@ export function parseState(data: unknown): GameState | null {
     completedPlaySeconds:
       status === 'running' ? getPhaseOffset(extensionCount) : getTotalDuration(extensionCount),
     ...main,
-    slow,
+    slow: special.slow,
+    fast: special.fast,
     startedAt,
     finishedAt: status === 'finished' ? (finishedAt as number) : null,
   };

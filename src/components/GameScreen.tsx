@@ -1,11 +1,12 @@
 import { useRef, type ReactNode } from 'react';
 import { activeGroups, getClock, getPenalties, getTrack, playersOf, type GameClock } from '../game/engine';
-import { getGroupLabel, getGroupRoundDuration, getModeLabel } from '../game/rules';
+import { GROUP_ORDER, getGroupLabel, getGroupMinutes, getGroupTitle, getModeLabel } from '../game/rules';
 import type { GameState, GroupId, Player, RoundEvent, RoundResult } from '../game/types';
 import { AnalogClock } from './AnalogClock';
 import { Avatar } from './Avatar';
 import { CheckIcon, MenuIcon, StatusMark, type MarkState } from './icons';
 import { KoelschGlass } from './KoelschGlass';
+import { GROUP_STYLE } from './groupStyle';
 
 /** So lange wird ein rotes X nach Rundenende angezeigt, bevor der graue Kreis zurückkehrt. */
 const MISSED_FLASH_MS = 4500;
@@ -25,8 +26,13 @@ interface Props {
 export function GameScreen({ state, errorCounts, liveRounds, now, onToggle, onTogglePenalty, onOpenMenu }: Props) {
   const lastTap = useRef<Record<string, number>>({});
   const malte = state.mode === 'malte';
-  const groups = activeGroups(state);
+  // Anzeige-Reihenfolge: 7,5 – 10 – 15 Minuten
+  const groups = GROUP_ORDER.filter((group) => activeGroups(state).includes(group));
   const twoGroups = groups.length > 1;
+  const threeGroups = groups.length > 2;
+  // Gläser links und rechts der Uhr: bei drei Takten zwei links, eins rechts.
+  const leftGlasses = groups.length === 1 ? groups : groups.slice(0, Math.ceil(groups.length / 2));
+  const rightGlasses = groups.length === 1 ? [] : groups.slice(Math.ceil(groups.length / 2));
   const missedIds = new Set(
     liveRounds.filter((e) => now - e.endedAt < MISSED_FLASH_MS).flatMap((e) => e.failedPlayerIds),
   );
@@ -47,7 +53,7 @@ export function GameScreen({ state, errorCounts, liveRounds, now, onToggle, onTo
   return (
     <div
       className={`mx-auto min-h-dvh w-full px-safe pt-safe pb-safe quer:grid quer:max-w-6xl quer:grid-cols-2 quer:items-start quer:gap-6 quer:lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] ${
-        twoGroups ? 'max-w-5xl' : 'max-w-2xl'
+        threeGroups ? 'max-w-6xl' : twoGroups ? 'max-w-5xl' : 'max-w-2xl'
       }`}
     >
       {/* Querformat: Uhr und Gläser links (bleiben stehen), Takte und Namen rechts */}
@@ -77,22 +83,42 @@ export function GameScreen({ state, errorCounts, liveRounds, now, onToggle, onTo
         </header>
 
         {/* Uhrzeit in der Mitte, daneben je Takt ein Kölschglas, das sich mit der Runde leert. */}
-        <div className="mt-5 flex items-center justify-center gap-3 sm:gap-8 quer:mt-3 quer:gap-3">
-          <RoundGlass state={state} group={groups[0]} now={now} />
+        <div
+          className={`mt-5 flex items-center justify-center sm:gap-8 quer:mt-3 quer:gap-3 ${threeGroups ? 'gap-2' : 'gap-3'}`}
+        >
+          <div className={`flex shrink-0 ${threeGroups ? 'gap-1 sm:gap-3' : ''}`}>
+            {leftGlasses.map((group) => (
+              <RoundGlass key={group} state={state} group={group} now={now} compact={threeGroups} />
+            ))}
+          </div>
           <AnalogClock
             now={now}
-            className="block size-[min(52vw,15rem)] shrink-0 drop-shadow-sm sm:size-72 quer:size-[min(54vh,calc(50vw-10rem),22rem)] quer:lg:size-[min(54vh,calc(40vw-11rem),22rem)]"
+            className={`block shrink-0 drop-shadow-sm sm:size-72 quer:size-[min(54vh,calc(50vw-10rem),22rem)] quer:lg:size-[min(54vh,calc(40vw-11rem),22rem)] ${
+              threeGroups
+                ? 'size-[min(42vw,15rem)] quer:size-[min(54vh,calc(50vw-13rem),22rem)] quer:lg:size-[min(54vh,calc(40vw-14rem),22rem)]'
+                : 'size-[min(52vw,15rem)]'
+            }`}
           />
-          {twoGroups ? (
-            <RoundGlass state={state} group={groups[1]} now={now} />
-          ) : (
-            <div className="w-12 shrink-0 sm:w-16 quer:max-lg:w-10" aria-hidden="true" />
-          )}
+          <div className={`flex shrink-0 ${threeGroups ? 'gap-1 sm:gap-3' : ''}`}>
+            {rightGlasses.map((group) => (
+              <RoundGlass key={group} state={state} group={group} now={now} compact={threeGroups} />
+            ))}
+            {/* Platzhalter, damit die Uhr mittig steht */}
+            {Array.from({ length: leftGlasses.length - rightGlasses.length }, (_, i) => (
+              <div key={i} className={`shrink-0 ${glassWidth(threeGroups)}`} aria-hidden="true" />
+            ))}
+          </div>
         </div>
       </section>
 
       <div
-        className={`mt-6 grid grid-cols-1 gap-4 quer:mt-0 quer:py-3 ${twoGroups ? 'md:grid-cols-2 quer:grid-cols-1 quer:lg:grid-cols-2' : ''}`}
+        className={`mt-6 grid grid-cols-1 gap-4 quer:mt-0 quer:py-3 ${
+          threeGroups
+            ? 'md:grid-cols-2 lg:grid-cols-3 quer:grid-cols-1 quer:lg:grid-cols-2'
+            : twoGroups
+              ? 'md:grid-cols-2 quer:grid-cols-1 quer:lg:grid-cols-2'
+              : ''
+        }`}
       >
         {groups.map((group) => {
           const clock = getClock(state, now, group);
@@ -104,7 +130,7 @@ export function GameScreen({ state, errorCounts, liveRounds, now, onToggle, onTo
             <GroupPanel
               key={group}
               group={group}
-              title={`${getGroupRoundDuration(state.mode, group) / 60}-Minuten-Takt`}
+              title={getGroupTitle(state.mode, group)}
               clock={clock}
               history={track.roundHistory}
               labelled={twoGroups}
@@ -151,14 +177,10 @@ interface GroupPanelProps {
   children: ReactNode;
 }
 
-/** Farben der Takte: 10 Minuten gelb, 15 Minuten grün. */
+/** Farben der Takte: 7,5 Minuten orange, 10 Minuten gelb, 15 Minuten grün (siehe GROUP_STYLE). */
 function GroupPanel({ group, title, clock, history, labelled, children }: GroupPanelProps) {
-  const slow = group === 'slow';
-  const frame = slow
-    ? 'border-green-300 bg-green-50/60'
-    : labelled
-      ? 'border-yellow-300 bg-yellow-50/70'
-      : 'border-transparent';
+  const style = GROUP_STYLE[group];
+  const frame = labelled || group !== 'main' ? style.frame : 'border-transparent';
   return (
     <section
       aria-label={labelled ? title : 'Teilnehmer'}
@@ -167,14 +189,14 @@ function GroupPanel({ group, title, clock, history, labelled, children }: GroupP
       <div className="flex items-center justify-between gap-3 px-1 pb-2">
         <div>
           {labelled && (
-            <p className={`text-[11px] font-black tracking-[0.25em] ${slow ? 'text-green-700' : 'text-yellow-800'}`}>
-              {title.toUpperCase()}
+            <p className={`text-[11px] font-black tracking-[0.25em] ${style.title}`}>
+              {title}
             </p>
           )}
           <p className={`font-bold text-slate-400 ${labelled ? 'mt-1 text-xs tracking-[0.25em]' : 'text-sm tracking-[0.3em]'}`}>
             RUNDE{' '}
             <span
-              className={`tabular inline-block ${slow ? 'text-green-600' : 'text-yellow-700'} ${
+              className={`tabular inline-block ${style.number} ${
                 isNewRound(clock) ? 'animate-round-blink' : ''
               }`}
             >
@@ -190,20 +212,29 @@ function GroupPanel({ group, title, clock, history, labelled, children }: GroupP
   );
 }
 
-/** Kölschglas eines Takts: leert sich mit der laufenden Runde und ist zum Rundenende leer. */
-function RoundGlass({ state, group, now }: { state: GameState; group: GroupId; now: number }) {
+/** Breite einer Glas-Spalte; bei drei Takten auf dem Handy etwas schmaler. */
+function glassWidth(compact: boolean): string {
+  return compact ? 'w-10 sm:w-16 quer:max-lg:w-9' : 'w-12 sm:w-16 quer:max-lg:w-10';
+}
+
+/**
+ * Kölschglas eines Takts: leert sich mit der laufenden Runde und ist zum Rundenende leer.
+ * `compact`: bei drei Takten kleiner und nur mit der Minutenzahl beschriftet.
+ */
+function RoundGlass({ state, group, now, compact = false }: { state: GameState; group: GroupId; now: number; compact?: boolean }) {
   const clock = getClock(state, now, group);
-  if (!clock) return <div className="w-12 shrink-0 sm:w-16 quer:max-lg:w-10" aria-hidden="true" />;
+  if (!clock) return <div className={`shrink-0 ${glassWidth(compact)}`} aria-hidden="true" />;
   // Die erste Runde einer Phase kann bis zu 59 s länger sein – so lange bleibt das Glas voll.
   const level = Math.min(1, clock.roundRemainingMs / clock.roundDurationMs);
-  const slow = group === 'slow';
-  const minutes = getGroupRoundDuration(state.mode, group) / 60;
+  const minutes = getGroupMinutes(state.mode, group);
   return (
-    <div className="flex w-12 shrink-0 flex-col items-center gap-2 sm:w-16 quer:max-lg:w-10">
+    <div className={`flex shrink-0 flex-col items-center gap-2 ${glassWidth(compact)}`}>
       <span className="relative block">
         <KoelschGlass
           level={level}
-          className="block h-24 w-12 drop-shadow-sm sm:h-32 sm:w-16 quer:max-lg:h-20 quer:max-lg:w-10"
+          className={`block drop-shadow-sm sm:h-32 sm:w-16 ${
+            compact ? 'h-20 w-10 quer:max-lg:h-[4.5rem] quer:max-lg:w-9' : 'h-24 w-12 quer:max-lg:h-20 quer:max-lg:w-10'
+          }`}
           role="img"
           aria-hidden={false}
           aria-label={`${minutes}-Minuten-Takt: Glas noch zu ${Math.round(level * 100)} % voll`}
@@ -211,10 +242,17 @@ function RoundGlass({ state, group, now }: { state: GameState; group: GroupId; n
       </span>
       <span
         className={`tabular rounded-full px-2 py-0.5 text-[10px] font-black tracking-[0.06em] whitespace-nowrap ${
-          slow ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-800'
+          GROUP_STYLE[group].pill
         }`}
       >
-        {getGroupLabel(state.mode, group).toUpperCase()}
+        {compact ? (
+          <>
+            {minutes}
+            <span className="max-sm:hidden quer:max-lg:hidden"> MIN.</span>
+          </>
+        ) : (
+          getGroupLabel(state.mode, group).toUpperCase()
+        )}
       </span>
     </div>
   );

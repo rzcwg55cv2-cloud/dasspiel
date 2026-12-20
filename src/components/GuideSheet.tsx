@@ -35,7 +35,7 @@ const Penalty = () => (
 );
 
 const STEPS: Array<{ lead: ReactNode; text?: ReactNode }> = [
-  { lead: 'Alle eintragen.', text: 'Wer es gemütlicher braucht, kommt in den 15-Minuten-Takt.' },
+  { lead: 'Alle eintragen.', text: 'Mit „Spezialtakte“ geht es für Einzelne schärfer (7,5 Minuten) oder gemütlicher (15 Minuten).' },
   {
     lead: 'Jede Runde muss jeder liefern:',
     text: (

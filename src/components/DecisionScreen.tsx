@@ -1,7 +1,15 @@
 import { GLASS_LITERS, estimateBeer } from '../game/beer';
 import { formatClock, formatList, formatLiters } from '../game/format';
 import { activeGroups, getPenalties, getTrack, playersOf } from '../game/engine';
-import { EXTENSION_DURATION, SLOW_ROUND_DURATION, getGroupLabel, getModeLabel, getRoundDuration } from '../game/rules';
+import {
+  EXTENSION_DURATION,
+  GROUP_ORDER,
+  getGroupLabel,
+  getGroupMinutes,
+  getGroupRoundDuration,
+  getModeLabel,
+  getRoundDuration,
+} from '../game/rules';
 import { getDecisionText, type Mood } from '../game/sayings';
 import { getRoundErrorCount } from '../game/stats';
 import type { GameState } from '../game/types';
@@ -25,9 +33,11 @@ const MOOD_STYLE: Record<Mood, { emoji: string; title: string; nameLine: string 
 };
 
 export function DecisionScreen({ state, totalErrors, onExtend, onFinish, onOpenMenu }: Props) {
-  const showGroups = state.slow !== null;
-  // Letzte Runde je Takt – mit 15-Minuten-Takt zwei Zeilen.
-  const lastRounds = activeGroups(state).flatMap((group) => {
+  // Anzeige-Reihenfolge: 7,5 – 10 – 15 Minuten
+  const groups = GROUP_ORDER.filter((group) => activeGroups(state).includes(group));
+  const showGroups = groups.length > 1;
+  // Letzte Runde je Takt – mit Spezialtakten eine Zeile je Takt.
+  const lastRounds = groups.flatMap((group) => {
     const round = getTrack(state, group)?.roundHistory.at(-1);
     if (!round) return [];
     const missed = playersOf(state, group).filter((p) => !round.playerResults[p.id]);
@@ -91,8 +101,9 @@ export function DecisionScreen({ state, totalErrors, onExtend, onFinish, onOpenM
             <Stat label="Gespielt" value={formatClock(state.completedPlaySeconds)} tone="bg-yellow-50 text-yellow-800" />
             <Stat
               label="Runden"
-              value={showGroups ? `${state.roundHistory.length} / ${state.slow!.roundHistory.length}` : String(state.roundHistory.length)}
+              value={groups.map((group) => getTrack(state, group)?.roundHistory.length ?? 0).join(' / ')}
               tone="bg-green-50 text-green-700"
+              small={groups.length > 2}
             />
             <Stat
               label="X"
@@ -131,8 +142,15 @@ export function DecisionScreen({ state, totalErrors, onExtend, onFinish, onOpenM
             </button>
             <p className="text-center text-xs font-medium text-slate-400">
               {getModeLabel(state.mode)}: {extraRounds} weitere Runden à {getRoundDuration(state.mode) / 60} Minuten
-              {showGroups &&
-                ` · 15-Minuten-Takt: ${EXTENSION_DURATION / SLOW_ROUND_DURATION} à ${SLOW_ROUND_DURATION / 60} Minuten`}
+              {groups
+                .filter((group) => group !== 'main')
+                .map(
+                  (group) =>
+                    ` · ${getGroupMinutes(state.mode, group)}-Minuten-Takt: ${
+                      EXTENSION_DURATION / getGroupRoundDuration(state.mode, group)
+                    } à ${getGroupMinutes(state.mode, group)} Minuten`,
+                )
+                .join('')}
             </p>
             <p className="tabular text-center text-xs font-medium text-slate-400">
               <KoelschGlass className="mr-1 mb-0.5 inline-block h-3.5 w-[0.4375rem] align-middle" />
@@ -161,11 +179,11 @@ export function DecisionScreen({ state, totalErrors, onExtend, onFinish, onOpenM
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: string; tone: string }) {
+function Stat({ label, value, tone, small = false }: { label: string; value: string; tone: string; small?: boolean }) {
   return (
     <div className={`rounded-2xl px-4 py-4 ${tone}`}>
       <dt className="text-[11px] font-bold tracking-[0.2em] uppercase opacity-75">{label}</dt>
-      <dd className="tabular mt-1 text-2xl font-black">{value}</dd>
+      <dd className={`tabular mt-1 font-black whitespace-nowrap ${small ? 'text-lg leading-8' : 'text-2xl'}`}>{value}</dd>
     </div>
   );
 }

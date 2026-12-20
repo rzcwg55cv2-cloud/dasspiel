@@ -7,7 +7,7 @@ interface Props {
   events: RoundEvent[];
   players: Player[];
   mode: GameMode;
-  /** Takte beschriften, wenn ein 15-Minuten-Takt mitspielt. */
+  /** Takte beschriften, wenn Spezialtakte mitspielen. */
   showGroups: boolean;
 }
 

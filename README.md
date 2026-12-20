@@ -65,16 +65,21 @@ Einmal pro 10-Minuten-Abschnitt ploppt mitten im Spiel ein Pop-up mit **unnütze
 
 Wer **MALTE SPEZIAL** anhakt, sieht die App sofort in bedrohlichem Dunkelrot: Die beiden Rundumleuchten links und rechts vom Schriftzug fangen an zu drehen, eine Sirene heult, das Display bebt kurz, das Handy vibriert, der Bildschirmrand glüht im Herzschlag-Takt, und statt „SPIEL STARTEN“ steht **BRACE FOR IMPACT** zwischen zwei Rundumleuchten auf dem Button. Das bleibt das ganze Spiel über inklusive aller Verlängerungsfragen. Erst mit dem Ergebnis färbt sich die App wieder zurück. Grüne Haken bleiben auch im roten Design grün.
 
-### 15-Minuten-Takt
+### Spezialtakte (7,5 und 15 Minuten)
 
-Im Modus Normal können einzelne Personen im 15-Minuten-Takt mitspielen:
+Im Modus Normal können einzelne Personen in einem Spezialtakt mitspielen – schärfer im **7,5-Minuten-Takt** oder gemütlicher im **15-Minuten-Takt**:
 
-1. Haken bei **15-MINUTEN-TAKT** setzen.
-2. In der Teilnehmerliste bei den betreffenden Personen auf **15** tippen (Umschalter „10 | 15“).
+1. Haken bei **SPEZIALTAKTE** setzen.
+2. In der Teilnehmerliste bei den betreffenden Personen auf **7,5** oder **15** tippen (Umschalter „7,5 | 10 | 15“).
 
-Im Spiel läuft der 15-Minuten-Takt (grün) neben bzw. unter dem 10-Minuten-Takt (gelb), mit eigenem Timer und eigenem Glas: 4 Runden in den ersten 60 Minuten, 2 Runden pro Verlängerung. Beide Takte starten gleichzeitig und enden gemeinsam mit jeder Spielphase. Der 15-Minuten-Takt hat eigene, ähnliche Töne (Buzzer mit drei statt zwei Stößen, höherer Erfolgston). Bei Minute 30, 60, … enden beide Runden zugleich – dann gibt es eine gemeinsame Einblendung, erst den Ton des 10-Minuten-Takts und kurz danach den der 15er. Die Auswertung zeigt Ranglisten, Übersicht und Verlauf getrennt je Takt.
+Im Spiel läuft jeder Spezialtakt als eigene Gruppe mit eigenem Glas neben der Uhr, Reihenfolge 7,5 (orange) – 10 (gelb) – 15 (grün):
 
-Malte Spezial bleibt ein eigener Modus ohne 15-Minuten-Takt. Mindestens eine Person muss im 10-Minuten-Takt spielen.
+- **7,5-Minuten-Takt:** 8 Runden in den ersten 60 Minuten, 4 pro Verlängerung. Jede zweite Runde endet zur halben Minute (z. B. 18:07:30). Eigene, schärfere Töne (vier schnelle Buzzer-Stöße, schneller hoher Erfolgston); Schlemmersonntag und Fakten-Pop-ups kommen nie kurz vor oder auf einem 7,5er-Rundenende.
+- **15-Minuten-Takt:** 4 Runden in den ersten 60 Minuten, 2 pro Verlängerung; Buzzer mit drei statt zwei Stößen, höherer Erfolgston.
+
+Alle Takte starten gleichzeitig und enden gemeinsam mit jeder Spielphase. Enden mehrere Runden zugleich, gibt es eine gemeinsame Einblendung und die Töne kurz nacheinander. Bierbedarf, Verlängerungsfrage und Auswertung (Ranglisten, Übersicht, Verlauf) rechnen bzw. zeigen alles getrennt je Takt.
+
+Malte Spezial bleibt ein eigener Modus ohne Spezialtakte. Mindestens eine Person muss im 10-Minuten-Takt spielen.
 
 ### Sprüche bei der Verlängerungsfrage
 
@@ -146,7 +151,7 @@ src/
     types.ts           Datenmodell
     rules.ts           Rundendauer, Phasen, Verlängerungen
     engine.ts          Zustandsautomat: Start, Haken setzen, Auswertung, Verlängern, Ende –
-                       mit zwei parallelen Rundenspuren (10- und 15-Minuten-Takt)
+                       mit parallelen Rundenspuren (10-Minuten-Takt plus 7,5/15 Minuten)
     feedback.ts        Wann welcher Sound bzw. welche Einblendung kommt
     penalties.ts       Strafbiere (aus der Rundenhistorie abgeleitet)
     beer.ts            Bierbedarf vor Spielbeginn

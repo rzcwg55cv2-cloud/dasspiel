@@ -44,7 +44,7 @@ export function getFactSlots(state: GameState): FactSlot[] {
   const { phaseStartedAt, startedAt, extensionCount } = state;
   if (state.status !== 'running' || phaseStartedAt === null || startedAt === null) return [];
   const roundDurations = roundDurationsOf(state);
-  const schlemmer = extensionCount === 0 ? getSchlemmerTime(startedAt) : null;
+  const schlemmer = extensionCount === 0 ? getSchlemmerTime(startedAt, { fast: state.fast !== null }) : null;
   const slotCount = (getPhaseDuration(extensionCount) * SECOND) / FACT_SLOT_MS;
 
   const slots: FactSlot[] = [];

@@ -27,6 +27,7 @@ import type {
   Player,
   RoundEvent,
   RoundResult,
+  SpecialGroupId,
   TrackState,
   Transition,
 } from './types';
@@ -51,12 +52,21 @@ export function createInitialState(
     currentPenaltiesPaid: {}, currentPenaltyPaidAt: {},
     roundHistory: [],
     slow: null,
+    fast: null,
     startedAt: null,
     finishedAt: null,
   };
 }
 
 const unchanged = (state: GameState): Transition => ({ state, events: [] });
+
+/** Leere Haken für eine neue Runde. */
+const EMPTY_ROUND = {
+  currentConfirmations: {},
+  currentConfirmedAt: {},
+  currentPenaltiesPaid: {},
+  currentPenaltyPaidAt: {},
+} as const satisfies Partial<TrackState>;
 
 const MINUTE_MS = 60_000;
 
@@ -85,20 +95,33 @@ export function alignToRoundGrid(now: number, state: GameState): number {
 // Taktgruppen
 // ---------------------------------------------------------------------------
 
-/** Taktgruppen, die im laufenden bzw. beendeten Spiel eine eigene Rundenspur haben. */
+const SPECIAL_GROUPS: readonly SpecialGroupId[] = ['fast', 'slow'];
+
+/** Taktgruppen, die im laufenden bzw. beendeten Spiel eine eigene Rundenspur haben (Haupttakt zuerst). */
 export function activeGroups(state: GameState): GroupId[] {
-  return state.slow ? ['main', 'slow'] : ['main'];
+  return ['main', ...SPECIAL_GROUPS.filter((group) => state[group] !== null)];
 }
 
-/** Ob vor Spielbeginn eine 15-Minuten-Gruppe zustande kommt. */
+/** Ob die Spezialtakte vor Spielbeginn überhaupt wirken (Haken gesetzt, Modus Normal). */
+export function areSpecialGroupsEnabled(state: GameState): boolean {
+  return state.slowGroupEnabled && state.mode === 'normal';
+}
+
+/** Ob vor Spielbeginn eine Gruppe im gegebenen Spezialtakt zustande kommt. */
+export function isGroupPlanned(state: GameState, group: SpecialGroupId): boolean {
+  return areSpecialGroupsEnabled(state) && state.players.some((p) => p.group === group);
+}
+
+/** Ob vor Spielbeginn irgendein Spezialtakt zustande kommt. */
 export function isSlowGroupPlanned(state: GameState): boolean {
-  return state.slowGroupEnabled && state.mode === 'normal' && state.players.some((p) => p.group === 'slow');
+  return SPECIAL_GROUPS.some((group) => isGroupPlanned(state, group));
 }
 
-/** Taktgruppe eines Teilnehmers. Ohne 15-Minuten-Spur spielen alle im Haupttakt. */
+/** Taktgruppe eines Teilnehmers. Ohne passende Spezialtakt-Spur spielt er im Haupttakt. */
 export function groupOf(state: GameState, player: Player): GroupId {
-  const slowActive = state.status === 'setup' ? isSlowGroupPlanned(state) : state.slow !== null;
-  return slowActive && player.group === 'slow' ? 'slow' : 'main';
+  if (player.group === 'main') return 'main';
+  const active = state.status === 'setup' ? isGroupPlanned(state, player.group) : state[player.group] !== null;
+  return active ? player.group : 'main';
 }
 
 export function playersOf(state: GameState, group: GroupId): Player[] {
@@ -106,7 +129,7 @@ export function playersOf(state: GameState, group: GroupId): Player[] {
 }
 
 export function getTrack(state: GameState, group: GroupId): TrackState | null {
-  if (group === 'slow') return state.slow;
+  if (group !== 'main') return state[group];
   return {
     currentRound: state.currentRound,
     currentConfirmations: state.currentConfirmations,
@@ -123,7 +146,7 @@ export function getPenalties(state: GameState, group: GroupId): Record<string, n
 }
 
 function withTrack(state: GameState, group: GroupId, track: TrackState): GameState {
-  return group === 'slow' ? { ...state, slow: track } : { ...state, ...track };
+  return group === 'main' ? { ...state, ...track } : { ...state, [group]: track };
 }
 
 // ---------------------------------------------------------------------------
@@ -159,12 +182,14 @@ export function advance(state: GameState, now: number): Transition {
       currentConfirmations: {},
       currentConfirmedAt: {},
       currentPenaltiesPaid: {}, currentPenaltyPaidAt: {},
-      slow: next.slow && { ...next.slow, currentConfirmations: {}, currentConfirmedAt: {}, currentPenaltiesPaid: {}, currentPenaltyPaidAt: {} },
+      slow: next.slow && { ...next.slow, ...EMPTY_ROUND },
+      fast: next.fast && { ...next.fast, ...EMPTY_ROUND },
     };
   }
 
-  // Chronologisch; bei gleichzeitigem Rundenende zuerst der Haupttakt.
-  events.sort((a, b) => a.endedAt - b.endedAt || (a.group === 'main' ? -1 : 1));
+  // Chronologisch; bei gleichzeitigem Rundenende zuerst der Haupttakt, dann 15 und 7,5 Minuten.
+  const rank: Record<GroupId, number> = { main: 0, slow: 1, fast: 2 };
+  events.sort((a, b) => a.endedAt - b.endedAt || rank[a.group] - rank[b.group]);
   return { state: next, events };
 }
 
@@ -286,7 +311,7 @@ export function setSlowGroupEnabled(state: GameState, enabled: boolean): GameSta
   return { ...state, slowGroupEnabled: enabled };
 }
 
-/** Schiebt einen Teilnehmer in den Haupttakt oder in die 15-Minuten-Gruppe. */
+/** Schiebt einen Teilnehmer in den Haupttakt oder in einen Spezialtakt (7,5 bzw. 15 Minuten). */
 export function setPlayerGroup(state: GameState, playerId: string, group: GroupId): GameState {
   if (state.status !== 'setup') return state;
   const player = state.players.find((p) => p.id === playerId);
@@ -317,7 +342,7 @@ export type StartBlocker = 'no-players' | 'no-main-players';
 /** Warum das Spiel (noch) nicht starten kann; null, wenn alles passt. */
 export function getStartBlocker(state: GameState): StartBlocker | null {
   if (state.players.length === 0) return 'no-players';
-  if (isSlowGroupPlanned(state) && state.players.every((p) => p.group === 'slow')) return 'no-main-players';
+  if (state.players.every((p) => groupOf(state, p) !== 'main')) return 'no-main-players';
   return null;
 }
 
@@ -343,9 +368,8 @@ export function startGame(state: GameState, now: number): Transition {
       status: 'running',
       phaseStartedAt: alignToNextMinute(now),
       currentRound: 1,
-      slow: isSlowGroupPlanned(setup)
-        ? { currentRound: 1, currentConfirmations: {}, currentConfirmedAt: {}, currentPenaltiesPaid: {}, currentPenaltyPaidAt: {}, roundHistory: [] }
-        : null,
+      slow: isGroupPlanned(setup, 'slow') ? { currentRound: 1, ...EMPTY_ROUND, roundHistory: [] } : null,
+      fast: isGroupPlanned(setup, 'fast') ? { currentRound: 1, ...EMPTY_ROUND, roundHistory: [] } : null,
       startedAt: now,
     },
     events: [],
@@ -421,13 +445,8 @@ export function extendGame(state: GameState, now: number): Transition {
       currentConfirmations: {},
       currentConfirmedAt: {},
       currentPenaltiesPaid: {}, currentPenaltyPaidAt: {},
-      slow: current.slow && {
-        ...current.slow,
-        currentRound: firstRound('slow'),
-        currentConfirmations: {},
-        currentConfirmedAt: {},
-        currentPenaltiesPaid: {}, currentPenaltyPaidAt: {},
-      },
+      slow: current.slow && { ...current.slow, currentRound: firstRound('slow'), ...EMPTY_ROUND },
+      fast: current.fast && { ...current.fast, currentRound: firstRound('fast'), ...EMPTY_ROUND },
     },
     events,
   };

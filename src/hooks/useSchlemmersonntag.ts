@@ -51,7 +51,13 @@ export function useSchlemmersonntag(state: GameState, now: number, soundEnabled:
     return () => window.clearInterval(id);
   }, [waitingInDecision]);
 
-  const due = inGame && startedAt !== null && isSchlemmerDue(startedAt, Math.max(now, decisionNow));
+  const due =
+    inGame &&
+    startedAt !== null &&
+    isSchlemmerDue(startedAt, Math.max(now, decisionNow), {
+      fast: state.fast !== null,
+      phaseStartedAt: state.status === 'running' ? state.phaseStartedAt : null,
+    });
 
   const close = useCallback(() => {
     pending.current = false;

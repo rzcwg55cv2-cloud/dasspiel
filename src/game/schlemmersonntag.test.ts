@@ -41,4 +41,20 @@ describe('Schlemmersonntag', () => {
       expect(isSchlemmerDue(T0, fullMinute + offset)).toBe(true);
     }
   });
+
+  it('mit 7,5-Minuten-Takt nie auf oder kurz vor dessen Rundenende (auch zur halben Minute)', () => {
+    for (let i = 0; i < 300; i++) {
+      const startedAt = T0 + i * 7919 * SEC;
+      const phaseStart = Math.ceil(startedAt / MIN) * MIN;
+      const sinceEnd = (getSchlemmerTime(startedAt, { fast: true }) - phaseStart) % (450 * SEC);
+      expect(sinceEnd).toBeGreaterThanOrEqual(5 * SEC);
+      expect(450 * SEC - sinceEnd).toBeGreaterThanOrEqual(24 * SEC);
+    }
+    // Nachholen: nicht um 7:30, wohl aber zwischen zwei 7,5er-Rundenenden
+    const phaseStartedAt = Math.ceil(T0 / MIN) * MIN;
+    const later = phaseStartedAt + 58 * MIN;
+    expect(isSchlemmerDue(T0, phaseStartedAt + 52 * MIN + 30 * SEC, { fast: true, phaseStartedAt })).toBe(false);
+    expect(isSchlemmerDue(T0, phaseStartedAt + 52 * MIN + 20 * SEC, { fast: true, phaseStartedAt })).toBe(false);
+    expect(isSchlemmerDue(T0, later + 20 * SEC, { fast: true, phaseStartedAt })).toBe(true);
+  });
 });

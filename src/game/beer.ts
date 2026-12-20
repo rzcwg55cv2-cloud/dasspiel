@@ -3,8 +3,8 @@
  * Strafbiere sind nicht eingerechnet.
  */
 import { playersOf } from './engine';
-import { getGroupRoundDuration, getRoundsInPhase } from './rules';
-import type { GameState, GroupId } from './types';
+import { GROUP_ORDER, getGroupRoundDuration, getRoundsInPhase } from './rules';
+import type { GameState } from './types';
 
 export const GLASS_LITERS = 0.2;
 
@@ -17,7 +17,7 @@ export interface BeerEstimate {
 
 export function estimateBeer(state: GameState): BeerEstimate {
   const glassesFor = (extensionCount: number) =>
-    (['main', 'slow'] as GroupId[]).reduce(
+    GROUP_ORDER.reduce(
       (sum, group) =>
         sum + playersOf(state, group).length * getRoundsInPhase(getGroupRoundDuration(state.mode, group), extensionCount),
       0,
