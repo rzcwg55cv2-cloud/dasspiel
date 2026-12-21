@@ -3,6 +3,7 @@ import { GLASS_LITERS, type BeerEstimate } from '../game/beer';
 import type { AddPlayerError, StartBlocker } from '../game/engine';
 import { formatLiters } from '../game/format';
 import { MAX_NAME_LENGTH, SLOW_ROUND_DURATION, FAST_ROUND_DURATION, getRoundDuration, getRoundsInPhase } from '../game/rules';
+import { getNewYear } from '../game/season';
 import type { GameMode, GroupId, Player } from '../game/types';
 import { Avatar } from './Avatar';
 import { AvatarPicker } from './AvatarPicker';
@@ -143,6 +144,24 @@ export function SetupScreen({
                   <path d="M-8 0H8L0 22Z" fill={colors[i]} />
                   <text y="10" textAnchor="middle" fontSize="9" fontWeight="900" fill="#fff" fontFamily="Inter Variable, sans-serif">
                     {letter}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+          {/* Silvesterversion: goldene Ballons mit der neuen Jahreszahl */}
+          <svg viewBox="0 0 130 76" className="silvester-only pointer-events-none absolute -top-5 right-0 w-28 sm:w-36" aria-hidden="true">
+            {[...String(getNewYear(new Date()))].map((digit, i) => {
+              const x = 17 + i * 32;
+              const y = i % 2 === 0 ? 24 : 18;
+              return (
+                <g key={i}>
+                  <path d={`M${x} ${y + 19}q5 9 0 17t2 14`} fill="none" stroke="#b45309" strokeWidth="1" />
+                  <path d={`M${x} ${y + 16}l-3.5 5h7z`} fill="#d97706" />
+                  <ellipse cx={x} cy={y} rx="14.5" ry="17" fill="#fbbf24" stroke="#d97706" strokeWidth="1" />
+                  <ellipse cx={x - 6} cy={y - 8} rx="2.4" ry="4" fill="#fff" opacity="0.6" transform={`rotate(25 ${x - 6} ${y - 8})`} />
+                  <text x={x} y={y + 6.5} textAnchor="middle" fontSize="18" fontWeight="900" fill="#78350f" fontFamily="Inter Variable, sans-serif">
+                    {digit}
                   </text>
                 </g>
               );

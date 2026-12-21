@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ashWednesday, easterSunday, getSeason, isChristmas, isKarneval } from './season';
+import { ashWednesday, easterSunday, getNewYear, getSeason, isChristmas, isKarneval, isMidnightFinale } from './season';
 
 describe('Weihnachtsversion', () => {
   it('gilt vom 1. bis 26. Dezember, ab dem 27. nicht mehr', () => {
@@ -9,6 +9,24 @@ describe('Weihnachtsversion', () => {
     expect(isChristmas(new Date(2026, 11, 26, 23, 59))).toBe(true);
     expect(isChristmas(new Date(2026, 11, 27, 0, 0))).toBe(false);
     expect(isChristmas(new Date(2027, 0, 1))).toBe(false);
+  });
+});
+
+describe('Silvesterversion', () => {
+  it('gilt am 31.12. und bis Neujahr 6 Uhr', () => {
+    expect(getSeason(new Date(2026, 11, 30, 23, 59))).toBeNull();
+    expect(getSeason(new Date(2026, 11, 31, 0, 0))).toBe('silvester');
+    expect(getSeason(new Date(2026, 11, 31, 23, 59))).toBe('silvester');
+    expect(getSeason(new Date(2027, 0, 1, 5, 59))).toBe('silvester');
+    expect(getSeason(new Date(2027, 0, 1, 6, 0))).toBeNull();
+  });
+
+  it('feiert vor und nach Mitternacht dasselbe Jahr, großes Feuerwerk ab 0 Uhr', () => {
+    expect(getNewYear(new Date(2026, 11, 31, 23, 59))).toBe(2027);
+    expect(getNewYear(new Date(2027, 0, 1, 0, 1))).toBe(2027);
+    expect(isMidnightFinale(new Date(2026, 11, 31, 23, 59))).toBe(false);
+    expect(isMidnightFinale(new Date(2027, 0, 1, 0, 0))).toBe(true);
+    expect(isMidnightFinale(new Date(2027, 0, 1, 0, 10))).toBe(false);
   });
 });
 

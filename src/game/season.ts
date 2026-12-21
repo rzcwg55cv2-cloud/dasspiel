@@ -4,8 +4,10 @@
  * - Weihnachtsversion: 1. bis einschließlich 26. Dezember (Schnee).
  * - Karnevalsversion: am 11.11. und von Weiberfastnacht bis Veilchendienstag (Konfetti,
  *   Luftschlangen, Narrenkappe, Tusch). Ab Aschermittwoch ist alles wieder wie immer.
+ * - Silvesterversion: 31. Dezember bis zum Neujahrsmorgen um 6 Uhr, damit sie nicht mitten
+ *   in der Feier verschwindet (Feuerwerk, Partyhut, Jahreszahl-Ballons).
  */
-export type Season = 'xmas' | 'karneval';
+export type Season = 'xmas' | 'karneval' | 'silvester';
 
 export function isChristmas(date: Date): boolean {
   return date.getMonth() === 11 && date.getDate() <= 26;
@@ -44,8 +46,25 @@ export function isKarneval(date: Date): boolean {
   return date >= start && date < ash;
 }
 
+/** 31.12. ganztägig und am 1.1. bis 6 Uhr. */
+export function isSilvester(date: Date): boolean {
+  if (date.getMonth() === 11 && date.getDate() === 31) return true;
+  return date.getMonth() === 0 && date.getDate() === 1 && date.getHours() < 6;
+}
+
+/** Die ersten zehn Minuten des neuen Jahres: großes Feuerwerk. */
+export function isMidnightFinale(date: Date): boolean {
+  return date.getMonth() === 0 && date.getDate() === 1 && date.getHours() === 0 && date.getMinutes() < 10;
+}
+
+/** Das Jahr, das in der Silvesternacht gefeiert wird – vor und nach Mitternacht dasselbe. */
+export function getNewYear(date: Date): number {
+  return date.getMonth() === 11 ? date.getFullYear() + 1 : date.getFullYear();
+}
+
 export function getSeason(date: Date): Season | null {
   if (isChristmas(date)) return 'xmas';
+  if (isSilvester(date)) return 'silvester';
   if (isKarneval(date)) return 'karneval';
   return null;
 }

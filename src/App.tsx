@@ -43,6 +43,7 @@ import { useGame } from './hooks/useGame';
 import { useBierwissen } from './hooks/useBierwissen';
 import { Snowfall } from './components/Snowfall';
 import { Confetti } from './components/Confetti';
+import { Fireworks } from './components/Fireworks';
 import { useSeason } from './hooks/useSeason';
 import { useSchlemmersonntag } from './hooks/useSchlemmersonntag';
 import { useSettings } from './hooks/useSettings';
@@ -186,6 +187,7 @@ export default function App() {
     <>
       {season === 'xmas' && <Snowfall />}
       {season === 'karneval' && <Confetti />}
+      {season === 'silvester' && <Fireworks />}
       {/* Eigene Ebene, damit der Schneefall hinter den Karten bleibt */}
       <div className="relative z-[1]">{screen}</div>
       {malteTheme && <div className="malte-vignette" aria-hidden="true" />}

@@ -17,6 +17,15 @@ export function AnalogClock({ now, className = '' }: { now: number; className?: 
         <circle cx="100" cy="9" r="9" fill="#ef4444" />
         <circle cx="97" cy="6" r="2.8" fill="#fff" opacity="0.55" />
       </g>
+      {/* Silvesterversion: goldener Stern auf der Zwölf */}
+      <path
+        className="silvester-only"
+        d="M100 1l3.8 7.8 8.6 1.2-6.2 6 1.5 8.5-7.7-4-7.7 4 1.5-8.5-6.2-6 8.6-1.2z"
+        fill="#fbbf24"
+        stroke="#d97706"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
       {Array.from({ length: 60 }, (_, i) => {
         const hourMark = i % 5 === 0;
         return (

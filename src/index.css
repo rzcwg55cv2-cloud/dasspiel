@@ -450,21 +450,27 @@ html[data-theme='malte'] .color-glow > * {
  * - xmas (1.–26.12.): Weihnachtsmütze, Tannenzweig, Schneefall (kein Schnee auf Elementen).
  * - karneval (11.11. und Weiberfastnacht bis Veilchendienstag): Narrenkappe, Pappnase,
  *   Alaaf-Wimpel, Konfettiregen (nichts auf Karten, Knöpfen oder Buchstaben).
- * Klassen: .season-hat (Mütze/Kappe auf dem Kölschglas), .xmas-only / .karneval-only.
+ * - silvester (31.12. bis Neujahr 6 Uhr): Partyhut, Stern auf der Zwölf, Jahreszahl-Ballons,
+ *   Feuerwerk.
+ * Klassen: .season-hat (Mütze/Kappe auf dem Kölschglas), .xmas-only / .karneval-only / .silvester-only.
  * ---------------------------------------------------------------------------
  */
 .xmas-only,
 .karneval-only,
+.silvester-only,
 .snowfall,
-.confetti {
+.confetti,
+.fireworks {
   display: none;
 }
 html[data-season='xmas'] .xmas-only,
-html[data-season='karneval'] .karneval-only {
+html[data-season='karneval'] .karneval-only,
+html[data-season='silvester'] .silvester-only {
   display: inline;
 }
 html[data-season='xmas'] .snowfall,
-html[data-season='karneval'] .confetti {
+html[data-season='karneval'] .confetti,
+html[data-season='silvester'] .fireworks {
   display: block;
 }
 
@@ -552,9 +558,55 @@ html[data-season='karneval'] .season-hat::after {
   }
 }
 
+/* Partyhut auf dem Kölschglas */
+html[data-season='silvester'] .season-hat::after {
+  left: -12%;
+  top: -47%;
+  width: 124%;
+  aspect-ratio: 32 / 36;
+  transform: rotate(-10deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36'%3E%3Cpath d='M16 5L27 31Q16 36 5 31Z' fill='%237c3aed'/%3E%3Cpath d='M12.6 13l8.8 5 1.9 4.4-12.8-4.6zM8.4 23l17.2 5 1.4 3.2q-1.4.7-3 1.2L7 26.3z' fill='%23fbbf24'/%3E%3Ccircle cx='16' cy='5' r='4' fill='%23ec4899'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px rgb(15 23 42 / 0.25));
+}
+
+/* Feuerwerk: Funken fliegen vom Mittelpunkt nach außen und verglühen */
+.firework {
+  position: absolute;
+}
+.firework-spark {
+  position: absolute;
+  left: -1.5px;
+  top: -5px;
+  width: 3px;
+  height: 10px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0;
+  animation: firework-spark 5s ease-out infinite;
+}
+@keyframes firework-spark {
+  0% {
+    transform: rotate(var(--angle)) translateY(0) scaleY(0.3);
+    opacity: 0;
+  }
+  3% {
+    opacity: 0.9;
+  }
+  22% {
+    transform: rotate(var(--angle)) translateY(var(--radius)) scaleY(1);
+    opacity: 0.8;
+  }
+  38%,
+  100% {
+    transform: rotate(var(--angle)) translateY(calc(var(--radius) * 1.15)) scaleY(0.2);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html[data-season] .snowfall,
-  html[data-season] .confetti {
+  html[data-season] .confetti,
+  html[data-season] .fireworks {
     display: none;
   }
 }

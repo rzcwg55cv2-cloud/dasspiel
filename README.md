@@ -43,6 +43,10 @@ Im Querformat (Handy und Tablet) steht die Uhr mit den Gläsern links und die Ta
 
 Vom 1. bis 26. Dezember trägt das Kölschglas eine Weihnachtsmütze, auf dem Startbildschirm hängt ein Tannenzweig und im Hintergrund rieselt leise Schnee. Ab dem 27. Dezember sieht die App automatisch wieder aus wie immer (nach dem Datum auf dem Handy). Farben und Spiel bleiben unverändert.
 
+### Silvesterversion
+
+Am 31. Dezember und bis Neujahr um 6 Uhr trägt das Kölschglas einen Partyhut, auf der Zwölf der Uhr sitzt ein goldener Stern, auf dem Startbildschirm schweben Ballons mit der neuen Jahreszahl und im Hintergrund gibt es Feuerwerk – in den ersten zehn Minuten nach Mitternacht besonders viel. Farben, Töne und Spiel bleiben unverändert.
+
 ### Karnevalsversion
 
 Am 11.11. und von Weiberfastnacht bis Veilchendienstag (2027: 4.–9. Februar; das Datum wird jedes Jahr aus Ostern berechnet) trägt das Kölschglas eine Narrenkappe, die Uhr eine Pappnase, auf dem Startbildschirm hängt eine „ALAAF!“-Wimpelkette und im Hintergrund regnet es Konfetti und Kamelle. Statt des normalen Erfolgstons am Rundenende kommt ein **Tusch**; in jedem zweiten 10-Minuten-Abschnitt gibt es **UNNÜTZES KARNEVALSWISSEN** (20 alberne, frei erfundene Fakten). Ab Aschermittwoch ist alles wieder wie immer. Farben und Spiel bleiben unverändert.
